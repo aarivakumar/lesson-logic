@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teaching Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="mascot" aria-hidden="true">🦉</span>
+    <h1>Teaching Assistant</h1>
+    <p>Less paperwork. More time with your students.</p>
+  </header>
+
+  <p class="notice" id="file-warning" hidden>You opened the file by itself, so the AI can't work here.
+    Run <code>python3 server.py</code>, then open
+    <a href="http://localhost:1614">http://localhost:1614</a>.</p>
+
+  <p class="notice"><strong>Practice version:</strong> please use pretend students only.</p>
+
+  <p id="who" hidden><strong id="who-name"></strong> <button type="button" id="sign-out">Sign out</button></p>
+
+  <nav id="teacher-nav" hidden>
+    <button type="button" id="tab-classes" aria-pressed="false">🏫 My classes</button>
+    <button type="button" id="tab-plans" aria-pressed="true">🎨 Fun lessons</button>
+    <button type="button" id="tab-games" aria-pressed="false">🎮 Math games</button>
+    <button type="button" id="tab-messages" aria-pressed="false">💌 Parent messages</button>
+  </nav>
+
+  <main>
+    <div id="signin">
+      <div class="card">
+        <h2>👋 Who are you?</h2>
+        <button type="button" class="main-button" id="am-teacher">🍎 I'm a teacher</button>
+        <button type="button" class="main-button" id="am-student">🎒 I'm a student</button>
+      </div>
+      <form class="card" id="teacher-signin" hidden>
+        <label for="teacher-name">Your name</label>
+        <input id="teacher-name" placeholder="Example: Ms. Rivera">
+        <button type="submit" class="main-button">Go</button>
+      </form>
+      <form class="card" id="student-signin" hidden>
+        <label for="class-code">Class code</label>
+        <input id="class-code" inputmode="numeric" maxlength="4" autocomplete="off">
+        <div id="name-step" hidden>
+          <label for="my-name">Your name</label>
+          <select id="my-name"></select>
+        </div>
+        <p class="hint" id="signin-hint" role="status"></p>
+        <button type="submit" class="main-button">Go</button>
+      </form>
+    </div>
+
+    <div id="student-home" hidden>
+      <div class="card">
+        <h2>🎮 My games</h2>
+        <p id="no-my-games">No games yet.</p>
+        <ul id="my-games"></ul>
+      </div>
+      <div class="card">
+        <h2>📚 My lessons</h2>
+        <p id="no-my-lessons">No lessons yet.</p>
+        <ul id="my-lessons"></ul>
+      </div>
+    </div>
+
+    <section id="classes" hidden>
+      <form class="card" id="class-form">
+        <h2>🏫 Make a class</h2>
+        <label for="class-name">Class name</label>
+        <input id="class-name" maxlength="40" placeholder="Example: Room 12">
+        <fieldset id="class-students"><legend>Students</legend></fieldset>
+        <p class="hint" id="class-hint" role="status"></p>
+        <button type="submit" class="main-button">Make class</button>
+      </form>
+      <div class="card">
+        <h2>My classes</h2>
+        <p id="no-classes">No classes yet.</p>
+        <ul id="class-list"></ul>
+      </div>
+      <form class="card" id="class-assign">
+        <h2>🚀 Assign a game to a class</h2>
+        <label for="class-pick">Class</label>
+        <select id="class-pick"></select>
+        <label for="class-skill">Math skill</label>
+        <select id="class-skill"></select>
+        <p class="hint" id="class-assign-hint" role="status"></p>
+        <button type="submit" class="main-button">Assign to class</button>
+      </form>
+    </section>
+
+    <section id="plans">
+      <form id="plan-form" class="card">
+        <h2>✨ Make a fun lesson</h2>
+        <label for="plan-student">Student</label>
+        <select id="plan-student"></select>
+        <label for="subject">Subject</label>
+        <select id="subject">
+          <option>Reading</option>
+          <option>Writing</option>
+          <option>Math</option>
+          <option>Science</option>
+          <option>Behavior and focus</option>
+        </select>
+        <label for="need">What should the lesson teach? (No names, please.)</label>
+        <textarea id="need" rows="3" maxlength="300" placeholder="Example: adding fractions"></textarea>
+        <label for="love">What does this kid love?</label>
+        <input id="love" maxlength="100" placeholder="Example: dinosaurs">
+        <p class="hint" id="plan-hint" role="status"></p>
+        <button type="submit" class="main-button" id="make">Make a fun lesson</button>
+      </form>
+
+      <div class="card" id="plan-result" hidden>
+        <h2 id="plan-title">Your draft lesson</h2>
+        <p class="hint" id="source" role="status"></p>
+        <p>Read it and change anything you like. Check every right answer.</p>
+        <div id="lesson-editor"></div>
+        <button type="button" class="main-button" id="assign">Assign to student</button>
+        <label for="lesson-class">Or give it to a whole class</label>
+        <select id="lesson-class"></select>
+        <button type="button" class="main-button" id="assign-class">Assign to class</button>
+        <p class="hint" id="assign-hint" role="status"></p>
+      </div>
+
+      <div class="card">
+        <h2>📚 Assigned lessons</h2>
+        <p id="no-plans">No lessons yet. Make one above!</p>
+        <ul id="assigned"></ul>
+      </div>
+    </section>
+
+    <section id="games" hidden>
+      <form id="assign-game" class="card">
+        <h2>🚀 Assign a math game</h2>
+        <label for="game-student">Student</label>
+        <select id="game-student"></select>
+        <label for="skill">Math skill</label>
+        <select id="skill"></select>
+        <p class="hint" id="game-hint" role="status"></p>
+        <button type="submit" class="main-button">Assign game</button>
+      </form>
+
+      <div class="card">
+        <h2>🏅 Assigned games</h2>
+        <p id="no-games">No games yet. Assign one above!</p>
+        <ul id="game-list"></ul>
+      </div>
+    </section>
+
+    <section id="messages" hidden>
+      <form id="message-form" class="card">
+        <h2>💌 Write to parents</h2>
+        <label for="message-student">Student</label>
+        <select id="message-student"></select>
+        <label for="kind">Kind of message</label>
+        <select id="kind">
+          <option value="email">Email</option>
+          <option value="text">Text message</option>
+          <option value="update">Weekly update</option>
+        </select>
+        <label for="teacher">Your name</label>
+        <input id="teacher" placeholder="Example: Ms. Rivera">
+        <label for="notes">What do you want the family to know?</label>
+        <textarea id="notes" rows="3" placeholder="Example: Great job sharing in class this week."></textarea>
+        <p class="hint" id="message-hint" role="status"></p>
+        <button type="submit" class="main-button" id="write">Write a draft</button>
+      </form>
+
+      <div class="card" id="message-result" hidden>
+        <h2>Your draft message</h2>
+        <p class="hint" id="message-source" role="status"></p>
+        <label for="message-text">Read it and change anything you like.</label>
+        <textarea id="message-text" rows="14"></textarea>
+        <button type="button" class="main-button" id="copy">Copy</button>
+        <p class="hint" id="copy-hint" role="status"></p>
+      </div>
+    </section>
+      <div class="card" id="play-area" hidden>
+        <h2 id="player">Game</h2>
+        <label for="world">Pick your world</label>
+        <select id="world"></select>
+        <p id="score"></p>
+        <progress id="score-bar" max="100" value="0" aria-label="Score"></progress>
+        <div id="scene" class="scene">
+          <span id="hero" class="hero" aria-hidden="true"></span>
+          <span id="goal" class="goal" aria-hidden="true"></span>
+        </div>
+        <div id="challenge">
+          <p id="question"></p>
+          <button type="button" id="drop"></button>
+          <p class="how">Drag the right answer to the box. Or tap an answer, then tap the box.</p>
+          <div id="pieces"></div>
+        </div>
+        <p class="hint" id="feedback" role="status"></p>
+      </div>
+
+      <div class="card" id="lesson-player" hidden>
+        <h2 id="lesson-name">Lesson</h2>
+        <p id="lesson-score"></p>
+        <progress id="lesson-bar" max="100" value="0" aria-label="Lesson score"></progress>
+        <div id="lesson-scene" class="scene">
+          <span id="lesson-hero" class="hero" aria-hidden="true"></span>
+          <span id="lesson-goal" class="goal" aria-hidden="true"></span>
+        </div>
+        <div id="lesson-page"></div>
+      </div>
+  </main>
+
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+  <script src="game.js"></script>
+  <script src="lesson.js"></script>
+  <script src="signin.js"></script>
+</body>
+</html>
