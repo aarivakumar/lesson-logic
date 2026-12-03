@@ -30,6 +30,8 @@ $("tab-messages").addEventListener("click", () => showScreen("messages"));
 // Opening index.html as a file can't reach the server, so say how to fix it.
 $("file-warning").hidden = location.protocol !== "file:";
 
+$("demo-note").hidden = !isDemo;
+
 // --- Fun lessons ---
 let draftFor = null; // the student the current draft was made for
 

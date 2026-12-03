@@ -47,7 +47,8 @@ The shared skills read this section, so keep it up to date.
 - **Check it:** none yet
 - **Try it like a user:** sign in as a teacher, make a class, sign in as a student with its code; make a fun lesson and assign it, play a game in "Math games", then open "Parent messages" and write a draft
 - **Where new features go:** screens in `index.html`, clicks in `app.js`, AI writing in `server.py` and `ai.js`
-- **Deploy:** <how the project goes live after a merge, and anything only a grown-up does>
+- **Deploy:** GitHub Pages shows the `main` branch as an online demo (pretend AI). Only a grown-up
+  changes repo visibility or Pages settings.
 
 ## Rules
 
