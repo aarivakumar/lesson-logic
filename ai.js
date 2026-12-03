@@ -1,7 +1,11 @@
 // Asks our server (server.py) for writing. The server talks to the real AI.
 // Never put an AI key in this file: our code is public.
 
+// The online demo on GitHub Pages has no server, so it always uses practice patterns.
+const isDemo = location.hostname.endsWith(".github.io");
+
 async function askServer(path, details, practice) {
+  if (isDemo) return { practice: true, ...practice() };
   let response, data;
   try {
     response = await fetch(path, {

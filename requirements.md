@@ -165,3 +165,20 @@ messages to parents. Then teachers have more time for the students who need help
   - [ ] I can drag an answer with a mouse and with a finger.
   - [ ] Right and wrong answers look different.
   - [ ] I can finish a level and see my score.
+
+## Online demo
+- **Status:** Building (waiting for a grown-up to turn on GitHub Pages)
+- **Asked by:** our team, 2026-12-02
+- **Who it's for:** People we want to show the app to.
+- **Problem or need:** The app only opens on our computer.
+- **Why they have it:** Other people can't visit a localhost link.
+- **Our idea:** Put the app on GitHub Pages. The AI is pretend there, and the screen says so.
+- **Other ideas we talked about:** Real AI online. GitHub Pages can't run our server or Ollama.
+- **User flow:**
+  1. A visitor opens the demo link.
+  2. They see a note that this is a demo with a pretend AI.
+  3. They sign in, make a class, play games, and try practice lessons and messages.
+- **Done when:**
+  - [ ] The demo link opens the app.
+  - [ ] A note says the AI is pretend.
+  - [ ] Making a lesson and a message works with practice patterns.

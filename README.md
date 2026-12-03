@@ -13,6 +13,11 @@ computer.
 - Classes with a class code, and teacher or student sign-in (pretend, no passwords)
 - Emails, text messages and weekly updates for parents
 
+## Online demo
+
+The online demo (GitHub Pages) shows the app with a **pretend AI**. For the real AI, run it on
+your own computer.
+
 ## Set up (first time)
 
 Ask a grown-up to help with installing.
