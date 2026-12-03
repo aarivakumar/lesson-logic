@@ -4,7 +4,8 @@ Hi, AI helper! Read this before you help with this project.
 
 ## About this project
 
-**<Project name>** is <one or two sentences: what it does and who it's for>. Our team of kids
+**Teaching Assistant** is a web app that helps US teachers of grades K–5 make fun lessons and
+write messages to parents, so they have more time for students. Our team of kids
 made it for <the challenge, class, or reason>.
 
 ## Who you are helping
@@ -21,7 +22,14 @@ Kids in elementary and middle school. Please:
 
 | File or folder | What it does |
 |---|---|
-| `<file or folder>` | <what it does> |
+| `index.html` | The screens of the app |
+| `style.css` | Colors and layout |
+| `app.js` | What happens when you click, and the pretend students |
+| `ai.js` | Asks for lessons and messages, with practice patterns if the AI is off |
+| `game.js` | The drag-and-drop math game worlds and scores |
+| `signin.js` | Teacher and student sign-in (pretend), and classes |
+| `lesson.js` | Lessons the teacher edits and kids do in the app |
+| `server.py` | Runs the app and talks to the real AI |
 | `skills/shared/` | Team skills shared by all our projects (a git submodule, don't edit here) |
 | `skills/` | Skills just for this project |
 | `requirements.md` | Our list of planned features |
@@ -31,15 +39,14 @@ Kids in elementary and middle school. Please:
 
 The shared skills read this section, so keep it up to date.
 
-- **Repo:** `<org>/<repo>`
+- **Repo:** `aarivakumar/teaching-assistant`
 - **Live site:** <URL, or "none yet">
-- **Extra tools:** <tools beyond Git and GitHub CLI, each with its check command, like
-  "Python 3 (`python3 --version`)". Or "none">
-- **Run it:** <command, and what to open, like "`python3 -m http.server 8000`, then open
-  http://localhost:8000">
-- **Check it:** <command that checks for mistakes, or "none yet">
-- **Try it like a user:** <what to click or do to see it working>
-- **Where new features go:** <folder and files a new feature needs>
+- **Extra tools:** Python 3 (`python3 --version`). For the real AI: Ollama
+  (`ollama --version`) with the free model `gemma3:4b` (`ollama list`)
+- **Run it:** `python3 server.py`, then open http://localhost:1614
+- **Check it:** none yet
+- **Try it like a user:** sign in as a teacher, make a class, sign in as a student with its code; make a fun lesson and assign it, play a game in "Math games", then open "Parent messages" and write a draft
+- **Where new features go:** screens in `index.html`, clicks in `app.js`, AI writing in `server.py` and `ai.js`
 - **Deploy:** <how the project goes live after a merge, and anything only a grown-up does>
 
 ## Rules
@@ -53,7 +60,7 @@ The shared skills read this section, so keep it up to date.
 4. **Use `skills/shared/devops/SKILL.md` for setup, testing, git, GitHub, and deploying.** Each
    kid works on their own branch. A grown-up reviews and merges every pull request. Never push
    to `main`.
-<Add rules just for this project here.>
+5. **Use pretend students only.** Never put real student or family information in the app or files.
 
 ## Team skills
 
