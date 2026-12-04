@@ -4,7 +4,7 @@ Hi, AI helper! Read this before you help with this project.
 
 ## About this project
 
-**Teaching Assistant** is a web app that helps US teachers of grades K–5 make fun lessons and
+**Lesson Logic** is a web app that helps US teachers of grades K–5 make fun lessons and
 write messages to parents, so they have more time for students. Our team of kids
 made it for <the challenge, class, or reason>.
 
@@ -24,6 +24,7 @@ Kids in elementary and middle school. Please:
 |---|---|
 | `index.html` | The screens of the app |
 | `style.css` | Colors and layout |
+| `logo.png` | The Lesson Logic logo |
 | `app.js` | What happens when you click, and the pretend students |
 | `ai.js` | Asks for lessons and messages, with practice patterns if the AI is off |
 | `game.js` | The drag-and-drop math game worlds and scores |

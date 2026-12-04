@@ -1,6 +1,6 @@
 # Requirements
 
-Our list of planned features for **Teaching Assistant**.
+Our list of planned features for **Lesson Logic**.
 
 ## The big idea
 
