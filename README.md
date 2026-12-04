@@ -1,4 +1,4 @@
-# Teaching Assistant 🦉
+# Lesson Logic 🎓
 
 A web app for US teachers of grades K–5. It helps make fun lessons and write messages to
 parents, so teachers have more time for students.

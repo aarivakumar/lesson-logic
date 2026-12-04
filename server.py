@@ -1,4 +1,4 @@
-"""Runs Teaching Assistant on your computer and asks the AI for fun lessons
+"""Runs Lesson Logic on your computer and asks the AI for fun lessons
 and messages to parents.
 
 The AI is a free model that runs on this computer with Ollama.
@@ -20,6 +20,7 @@ PAGES = {
     "/": ("index.html", "text/html"),
     "/index.html": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
+    "/logo.png": ("logo.png", "image/png"),
     "/ai.js": ("ai.js", "text/javascript"),
     "/app.js": ("app.js", "text/javascript"),
     "/game.js": ("game.js", "text/javascript"),
