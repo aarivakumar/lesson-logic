@@ -41,7 +41,7 @@ Kids in elementary and middle school. Please:
 The shared skills read this section, so keep it up to date.
 
 - **Repo:** `aarivakumar/teaching-assistant`
-- **Live site:** <URL, or "none yet">
+- **Live site:** https://aarivakumar.github.io/lesson-logic
 - **Extra tools:** Python 3 (`python3 --version`). For the real AI: Ollama
   (`ollama --version`) with the free model `gemma3:4b` (`ollama list`)
 - **Run it:** `python3 server.py`, then open http://localhost:1614
