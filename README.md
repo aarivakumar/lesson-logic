@@ -15,7 +15,7 @@ computer.
 
 ## Online demo
 
-The online demo (GitHub Pages) shows the app with a **pretend AI**. For the real AI, run it on
+The [online demo](https://aarivakumar.github.io/lesson-logic) (GitHub Pages) shows the app with a **pretend AI**. For the real AI, run it on
 your own computer.
 
 ## Set up (first time)
