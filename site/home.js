@@ -336,7 +336,15 @@ async function buildLogi() {
     mouse.x = Math.max(-1, Math.min(1, (event.clientX - box.x - box.width / 2) / 400));
     mouse.y = Math.max(-1, Math.min(1, (event.clientY - box.y - box.height / 2) / 400));
   });
-  // The pose changes too: resting, writing, or finished.
+  // Click Logi (or press Enter on him) and he waves and smiles.
+  let waveUntil = 0;
+  const wave = () => { if (!working) waveUntil = clock.elapsedTime + 2; };
+  canvas.tabIndex = 0;
+  canvas.style.cursor = "pointer";
+  canvas.addEventListener("click", wave);
+  canvas.addEventListener("keydown", (event) => { if (event.key === "Enter") wave(); });
+
+  // The pose changes too: resting, writing, waving, or finished.
   const calm = matchMedia("(prefers-reduced-motion: reduce)"); // some people want less movement
   const clock = new THREE.Clock();
   let pageTime = 0; // where we are in writing one page
@@ -359,6 +367,8 @@ async function buildLogi() {
     const done = !working && !$("maker").hidden;
     const slides = jobKind === "slides";
     const move = calm.matches ? 0 : 1;
+    const waving = !working && now < waveUntil;
+    const happy = done || waving;
 
     // Write a page, slide it off, and start a new one if Logi is still busy.
     if (working && !wasWorking) { pageTime = 0; newPage(); }
@@ -382,10 +392,10 @@ async function buildLogi() {
 
     // Blink now and then.
     const blink = move && now % 3.5 < 0.14 ? 0.1 : 1;
-    for (const eye of eyes) { eye.visible = !done; eye.scale.y = blink; }
-    for (const eye of happyEyes) eye.visible = done;
-    for (const brow of brows) brow.position.y = done ? 0.47 : 0.41;
-    mouth.scale.setScalar(done ? 1.35 : 1);
+    for (const eye of eyes) { eye.visible = !happy; eye.scale.y = blink; }
+    for (const eye of happyEyes) eye.visible = happy;
+    for (const brow of brows) brow.position.y = happy ? 0.47 : 0.41;
+    mouth.scale.setScalar(happy ? 1.35 : 1);
 
     // Gentle breathing, a wiggly antenna and a swinging tassel.
     head.position.y = 2.95 + Math.sin(now * 2) * 0.03 * move;
@@ -425,9 +435,10 @@ async function buildLogi() {
     } else {
       aim.setFromEuler(new THREE.Euler(typing ? -1.1 + tap : 0, 0, typing ? -0.1 : propSize ? 1.7 + Math.sin(now * 5) * 0.08 * move : 0.25));
     }
+    if (waving) aim.setFromEuler(new THREE.Euler(0, 0, 2.5 + Math.sin(now * 10) * 0.35 * move)); // hand up, side to side
     rightArm.quaternion.slerp(aim, ease);
     rightArm.scale.y += (stretch - rightArm.scale.y) * ease;
-    prop.scale.set(propSize, propSize, 1);
+    prop.scale.set(waving ? 0 : propSize, waving ? 0 : propSize, 1); // empty hand while waving
     camera.position.z = $("maker").hidden ? 14.4 : 10.6;
     renderer.render(scene, camera);
   });
