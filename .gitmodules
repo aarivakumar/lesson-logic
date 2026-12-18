@@ -1,0 +1,3 @@
+[submodule "kid-skills"]
+	path = skills/shared
+	url = https://github.com/wizkidzai/kid-skills.git

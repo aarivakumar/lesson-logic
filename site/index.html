@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson Logic</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <header>
+        <h1><img class="logo" src="logo.png" alt="Lesson Logic" width="128" height="128"></h1>
+        <p>Teacher workspace</p>
+      </header>
+      <nav aria-label="Tools">
+      <button type="button" id="tab-home" aria-pressed="true"><span aria-hidden="true">🏠</span> Home</button>
+      <button type="button" id="tab-plans" aria-pressed="false"><span aria-hidden="true">📝</span> Test maker</button>
+      <button type="button" id="tab-parents" aria-pressed="false"><span aria-hidden="true">✉️</span> Parent messages</button>
+      <button type="button" id="tab-slides" aria-pressed="false"><span aria-hidden="true">🖥️</span> Slideshow maker</button>
+      <button type="button" id="tab-grader" aria-pressed="false"><span aria-hidden="true">✅</span> Smart grader</button>
+      </nav>
+      <div class="ai-bar">
+<label>Drafts written by <select id="model"></select></label>
+        <p class="note">Logi's models are built on gemma3 and run on this computer.</p>
+        <button type="button" id="model-refresh">Look again</button>
+<p class="note" id="model-help" hidden>No AI found on this computer. To use one, ask a grown-up to set up Ollama.</p>
+        <p class="note">Use made-up names only.</p>
+      </div>
+    </aside>
+
+    <main>
+    <section id="home">
+      <div class="hero">
+        <canvas id="logi" role="img" aria-label="Logi, our 3D robot helper."></canvas>
+        <div>
+          <p class="bubble" id="says" aria-live="polite">Hi, I'm Logi! Pick a job and I'll help.</p>
+          <h2>Less paperwork. More time with your class.</h2>
+        </div>
+      </div>
+      <div class="tools">
+        <button type="button" class="tool" data-tool="plans"><span aria-hidden="true">📝</span><strong>Test maker</strong><small>Turn a goal into a test you can print.</small></button>
+        <button type="button" class="tool" data-tool="parents"><span aria-hidden="true">✉️</span><strong>Parent messages</strong><small>Write a kind note to families.</small></button>
+        <button type="button" class="tool" data-tool="slides"><span aria-hidden="true">🖥️</span><strong>Slideshow maker</strong><small>Make slides for the class screen.</small></button>
+        <button type="button" class="tool" data-tool="grader"><span aria-hidden="true">✅</span><strong>Smart grader</strong><small>Add a photo and get a score to check.</small></button>
+      </div>
+    </section>
+
+    <section id="plans" hidden>
+      <div class="page-head">
+        <h2>Test maker</h2>
+        <p>Turn a goal into a test you can print. Math facts are ready right away.</p>
+      </div>
+      <div class="work">
+        <div class="card">
+      <form id="plan-form">
+        <label>Grade
+          <select name="grade">
+            <option>K</option><option>1</option><option>2</option>
+            <option>3</option><option>4</option><option>5</option>
+          </select>
+        </label>
+        <label>Subject <input name="subject" required placeholder="Math"></label>
+        <label>Goal <input name="goal" required placeholder="Add numbers up to 20"></label>
+        <label>What should it cover? (optional, one idea per line)
+          <textarea name="notes" rows="4" placeholder="Count on from the bigger number&#10;Use a number line"></textarea>
+        </label>
+        <label>Question type
+          <select name="style">
+            <option value="mixed">Some of each</option>
+            <option value="choice">All multiple choice</option>
+            <option value="write">All write the answer</option>
+          </select>
+        </label>
+        <details class="extra">
+          <summary>Add district standards (optional)</summary>
+          <label>Paste them here
+            <textarea name="standards" rows="2"></textarea>
+          </label>
+        </details>
+        <button class="main-button">Make test</button>
+      </form>
+        </div>
+        <div class="card output">
+          <div class="empty"><span aria-hidden="true">📝</span>Your test will show up here.</div>
+      <p id="plan-status" role="status"></p>
+
+      <div id="plan-result" hidden>
+        <p>Click any words on the test to change them.</p>
+        <div id="sheet" class="sheet"></div>
+        <details>
+          <summary>Answer key (only you see this)</summary>
+          <ol id="key"></ol>
+        </details>
+        <div class="row">
+          <button type="button" id="plan-again">New draft</button>
+          <button type="button" id="plan-approve" class="main-button">Approve</button>
+          <button type="button" id="plan-print" disabled>Print</button>
+        </div>
+        <p id="plan-approved" role="status"></p>
+      </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="parents" hidden>
+      <div class="page-head">
+        <h2>Parent messages</h2>
+        <p>Write to one family or all families in a kind, clear way.</p>
+      </div>
+      <div class="work">
+        <div class="card">
+      <form id="parent-form">
+        <label>What are you writing?
+          <select name="kind">
+            <option value="email">Email</option>
+            <option value="message">Short message</option>
+            <option value="update">Class update</option>
+          </select>
+        </label>
+        <label>Which family? (leave empty for all families)
+          <input name="audience" placeholder="Made-up first name">
+        </label>
+        <label>Your name <input name="teacher" placeholder="Ms. Rivera"></label>
+        <label>Your notes (one idea per line)
+          <textarea name="notes" rows="4" required placeholder="Field trip is Friday&#10;Bring a packed lunch"></textarea>
+        </label>
+        <button class="main-button">Draft message</button>
+      </form>
+        </div>
+        <div class="card output">
+          <div class="empty"><span aria-hidden="true">✉️</span>Your message will show up here.</div>
+      <p id="parent-status" role="status"></p>
+
+      <div id="parent-result" hidden>
+        <h3>Your draft</h3>
+        <label>Subject <input id="parent-subject"></label>
+        <label>Message <textarea id="parent-body" rows="12"></textarea></label>
+        <div class="row">
+          <button type="button" id="parent-again">New draft</button>
+          <button type="button" id="parent-approve" class="main-button">Approve</button>
+          <button type="button" id="parent-copy" disabled>Copy</button>
+        </div>
+        <p id="parent-approved" role="status"></p>
+      </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="slides" hidden>
+      <div class="page-head">
+        <h2>Slideshow maker</h2>
+        <p>Make slides for your class screen.</p>
+      </div>
+      <div class="work">
+        <div class="card">
+      <form id="slides-form">
+        <label>Grade
+          <select name="grade">
+            <option>K</option><option>1</option><option>2</option>
+            <option>3</option><option>4</option><option>5</option>
+          </select>
+        </label>
+        <label>Topic <input name="topic" required placeholder="How to line up for lunch"></label>
+        <label>What should it say? (one idea per line)
+          <textarea name="notes" rows="4" required></textarea>
+        </label>
+        <button class="main-button">Make slides</button>
+      </form>
+        </div>
+        <div class="card output">
+          <div class="empty"><span aria-hidden="true">🖥️</span>Your slides will show up here.</div>
+      <p id="slides-status" role="status"></p>
+      <div id="slides-result" hidden>
+        <label>Theme
+          <select id="theme">
+            <option value="sunny">Sunny</option>
+            <option value="ocean">Ocean</option>
+            <option value="chalk">Chalkboard</option>
+            <option value="garden">Garden</option>
+            <option value="space">Space</option>
+            <option value="rainbow">Rainbow</option>
+            <option value="sunset">Sunset</option>
+            <option value="paper">Notebook paper</option>
+            <option value="dots">Polka dots</option>
+          </select>
+        </label>
+        <label>How slides change
+          <select id="transition">
+            <option value="fade">Fade</option>
+            <option value="push">Slide in</option>
+            <option value="zoom">Zoom</option>
+            <option value="flip">Flip</option>
+          </select>
+        </label>
+        <p>Pick a small slide. Then click words or the picture on the big slide to change them.</p>
+        <div class="editor">
+          <div id="thumbs"></div>
+          <div id="stage"></div>
+        </div>
+        <fieldset>
+          <legend>This slide</legend>
+          <label>Background
+            <select id="slide-background">
+              <option value="">Same as theme</option>
+              <option value="sunny">Sunny</option>
+              <option value="ocean">Ocean</option>
+              <option value="chalk">Chalkboard</option>
+              <option value="garden">Garden</option>
+              <option value="space">Space</option>
+              <option value="rainbow">Rainbow</option>
+              <option value="sunset">Sunset</option>
+              <option value="paper">Notebook paper</option>
+              <option value="dots">Polka dots</option>
+            </select>
+          </label>
+          <label>Picture movement
+            <select id="slide-motion">
+              <option value="bounce">Bounce</option>
+              <option value="wiggle">Wiggle</option>
+              <option value="float">Float</option>
+              <option value="pulse">Grow and shrink</option>
+              <option value="spin">Spin</option>
+              <option value="none">Stay still</option>
+            </select>
+          </label>
+          <label>Use your own GIF or picture <input type="file" id="slide-picture" accept="image/*"></label>
+          <button type="button" id="slide-picture-remove">Remove my picture</button>
+        </fieldset>
+        <div class="row">
+          <button type="button" id="slides-add">Add slide</button>
+          <button type="button" id="slides-remove">Remove slide</button>
+          <button type="button" id="slides-earlier">Move earlier</button>
+          <button type="button" id="slides-later">Move later</button>
+        </div>
+        <div class="row">
+          <button type="button" id="slides-approve" class="main-button">Approve</button>
+          <button type="button" id="slides-present" disabled>▶ Slideshow</button>
+          <button type="button" id="slides-print" disabled>Print</button>
+        </div>
+        <p id="slides-approved" role="status"></p>
+      </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="grader" hidden>
+      <div class="page-head">
+        <h2>Smart grader</h2>
+        <p>Add a photo of a finished worksheet. It gets graded for you, then you check it.</p>
+      </div>
+      <div class="work">
+        <div class="card">
+      <label class="drop">Photo of a finished worksheet
+        <input type="file" id="grade-photo" accept="image/*">
+      </label>
+      <p class="note">Grading starts as soon as you pick the photo. Made-up work only.</p>
+      <img id="grade-preview" alt="The worksheet photo you picked" hidden>
+        </div>
+        <div class="card output">
+          <div class="empty"><span aria-hidden="true">✅</span>The score will show up here.</div>
+      <p id="grade-status" role="status"></p>
+      <div id="grade-result" hidden>
+        <div id="graded"></div>
+        <div class="row">
+          <button type="button" id="grade-approve" class="main-button">Approve</button>
+          <button type="button" id="grade-print" disabled>Print</button>
+        </div>
+        <p id="grade-approved" role="status"></p>
+      </div>
+        </div>
+      </div>
+    </section>
+    </main>
+  </div>
+
+  <div id="maker" hidden>
+    <div id="maker-stage"></div>
+    <p id="maker-says" role="status"></p>
+    <button type="button" id="maker-close">Hide</button>
+  </div>
+
+  <dialog id="show">
+    <div id="show-stage"></div>
+    <div class="row">
+      <button type="button" id="show-back">Back</button>
+      <span id="show-count"></span>
+      <button type="button" id="show-next">Next</button>
+      <button type="button" id="show-play">▶ Auto-play</button>
+      <button type="button" id="show-close">Close</button>
+    </div>
+  </dialog>
+
+  <div id="print-area"></div>
+  <script src="drafts.js"></script>
+  <script src="ai.js"></script>
+  <script src="pictures.js"></script>
+  <script src="app.js"></script>
+  <script src="slides.js"></script>
+  <script src="grader.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>
