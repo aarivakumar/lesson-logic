@@ -91,8 +91,11 @@ Write exactly one slide for each of these ideas: ${toList(r.notes).join("; ")}
 Each slide has a short title, 4 short sentences (under 10 words each, no emoji): what it means, why it matters,
 how to do it, and one real example. Also give one emoji, and a tip: one short question or activity.
 Also give "words": 3 important words about ${r.topic}, each written as "word: simple meaning".
-Also give "activity": 3 short steps for a class activity about ${r.topic}.`,
-    shape: object({ slides: list(object({ title: str, bullets: list(str), emoji: str, tip: str })), words: list(str), activity: list(str) }),
+Also give "activity": 3 short steps for a class activity about ${r.topic}.
+Also give "examples": 3 real-life examples of ${r.topic}.
+Also give "quiz": 3 short questions to check what students learned about ${r.topic}.
+Also give "talk": 2 questions for partners to talk about, about ${r.topic}.`,
+    shape: object({ slides: list(object({ title: str, bullets: list(str), emoji: str, tip: str })), words: list(str), activity: list(str), examples: list(str), quiz: list(str), talk: list(str) }),
     clean: (raw) => frameSlides(r, raw),
     example: () => draftSlides(r),
   });

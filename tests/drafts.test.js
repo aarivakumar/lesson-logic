@@ -69,8 +69,8 @@ test("a photo with no questions is rejected", () => {
 
 test("the AI can add a word slide and an activity slide", () => {
   const slides = d.frameSlides({ topic: "Plants", notes: "Roots" },
-    { slides: [{ title: "Roots", bullets: ["a", "b", "c", "d"] }], words: ["Root: drinks water"], activity: ["Draw a plant."] });
-  assert.deepStrictEqual(slides.map((s) => s.title), ["Plants", "Today we will", "Words to know", "Roots", "Try it", "Let's review", "Great work!"]);
+    { slides: [{ title: "Roots", bullets: ["a", "b", "c", "d"] }], words: ["Root: drinks water"], activity: ["Draw a plant."], examples: ["A carrot."], quiz: ["What do roots do?"], talk: ["What plant do you like?"] });
+  assert.deepStrictEqual(slides.map((s) => s.title), ["Plants", "Today we will", "Words to know", "Roots", "Picture this", "Try it", "Quick check", "Think and talk", "Let's review", "Great work!"]);
   assert.strictEqual(slides[3].bullets.length, 4);
 });
 
