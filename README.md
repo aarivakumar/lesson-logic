@@ -23,10 +23,10 @@ git submodule update --init                          # if skills/shared/ is empt
 ## Run it
 
 ```sh
-python3 -m http.server 8000 --directory site
+python3 -m http.server 8001 --directory site
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8001.
 
 ## Check it
 
