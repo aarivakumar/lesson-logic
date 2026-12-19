@@ -350,3 +350,39 @@ html:has(#show[open]) { overflow: hidden; }
 .cover .slide-title { font-size: 8.5cqw; margin-bottom: 1.5cqw; }
 .cover .bullets { font-size: 2.6cqw; line-height: 1.5; opacity: 0.85; }
 .cover .sticker { width: auto; font-size: 10cqw; }
+
+/* Smaller letters for slides with lots of words */
+.slide.full .slide-title { font-size: 4.4cqw; margin-bottom: 1.5cqw; }
+.slide.full .bullets { font-size: 2.3cqw; line-height: 1.5; }
+.slide.full .tip { font-size: 2cqw; margin-top: 1.5cqw; }
+.slide.fuller .slide-title { font-size: 3.8cqw; margin-bottom: 1cqw; }
+.slide.fuller .bullets { font-size: 1.9cqw; line-height: 1.4; }
+.slide.fuller .tip { font-size: 1.7cqw; margin-top: 1cqw; padding-top: 0.8cqw; }
+
+/* Bolder look: a solid color panel, the picture on a white circle, and bigger words. */
+.slide-inside::after { background: var(--accent); }
+.slide:not(.cover) .sticker { display: grid; place-items: center; width: 22cqw; height: 22cqw; border-radius: 50%; background: white; color: #101b2d; font-size: 12cqw; box-shadow: 0 1.5cqw 3cqw #0003; }
+.slide:not(.cover) .picture { padding: 1cqw; border-radius: 2cqw; background: white; box-shadow: 0 1.5cqw 3cqw #0003; }
+.slide:not(.full, .fuller, .cover) .slide-title { font-size: 6cqw; }
+.slide:not(.full, .fuller, .cover) .bullets { font-size: 3.3cqw; line-height: 1.65; }
+.cover .slide-inside { background: var(--accent); color: white; }
+.cover .slide-title { color: white; }
+.cover .slide-inside::after { height: 3cqw; background: var(--pop); }
+.cover .slide-inside::before { display: none; }
+/* These themes have a light accent color, so the words on the title page are dark. */
+:is(.ocean, .chalk, .space, .sunset).cover :is(.slide-inside, .slide-title) { color: #101b2d; }
+
+/* App polish: a deep blue menu, color headings, and softer, rounder boxes. */
+.app aside { background: #e8f3ec; border-right: 1px solid #cfe3d6; }
+.app aside :is(nav button, nav a) { border-radius: 0.75rem; }
+.app aside nav button[aria-pressed="true"] { background: white; color: #14532d; }
+.page-head { padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; max-width: 56rem; border-radius: 1.25rem; color: white; background: linear-gradient(120deg, #2563eb, #7c3aed); box-shadow: 0 10px 30px #4f46e533; }
+.page-head p { color: #eef2ff; margin-bottom: 0; }
+.card { border-radius: 1.25rem; box-shadow: 0 12px 32px #1e3a8a14; }
+input, select, textarea { border-radius: 0.75rem; border-color: #cbd5e1; }
+button { border-radius: 0.75rem; transition: transform 0.15s, box-shadow 0.15s; }
+button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px #1e3a8a26; }
+button.main-button { background: linear-gradient(120deg, #2563eb, #7c3aed); border-color: transparent; }
+.empty { border: 2px dashed #c7d2fe; border-radius: 1rem; }
+@media (max-width: 45rem) { .page-head { padding: 1rem; } }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } button:hover:not(:disabled) { transform: none; } }

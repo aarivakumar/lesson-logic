@@ -67,11 +67,17 @@ test("a photo with no questions is rejected", () => {
   assert.throws(() => d.toGradeItems({ items: [] }));
 });
 
+test("a written-out emoji name becomes a star", () => {
+  const slides = d.frameSlides({ topic: "Plants", notes: "Roots" }, { slides: [{ title: "Roots", emoji: ":leaf:", bullets: ["a"] }] });
+  assert.strictEqual(slides[2].emoji, "⭐");
+});
+
 test("the AI can add a word slide and an activity slide", () => {
   const slides = d.frameSlides({ topic: "Plants", notes: "Roots" },
-    { slides: [{ title: "Roots", bullets: ["a", "b", "c", "d"] }], words: ["Root: drinks water"], activity: ["Draw a plant."], examples: ["A carrot."], quiz: ["What do roots do?"], talk: ["What plant do you like?"] });
+    { slides: [{ title: "Roots", bullets: ["a", "b", "c", "d"] }], words: [{ word: "Root", meaning: "drinks water" }], activity: ["Draw a plant."], examples: ["A carrot."], quiz: ["What do roots do?"], talk: ["What plant do you like?"] });
   assert.deepStrictEqual(slides.map((s) => s.title), ["Plants", "Today we will", "Words to know", "Roots", "Picture this", "Try it", "Quick check", "Think and talk", "Let's review", "Great work!"]);
   assert.strictEqual(slides[3].bullets.length, 4);
+  assert.deepStrictEqual(slides[2].bullets, ["Root: drinks water"]);
 });
 
 test("the AI's teaching slides go between the ready-made ones", () => {

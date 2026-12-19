@@ -24,8 +24,9 @@
       </nav>
       <div class="ai-bar">
 <label>Drafts written by <select id="model"></select></label>
-        <button type="button" id="browser-ai">Get the AI for this browser (about 1 GB)</button>
+        <button type="button" id="browser-ai">Get the AI for this browser (1 to 2 GB)</button>
         <p class="note" id="browser-ai-status" role="status">For tests, parent messages, and slides. It can make mistakes, so check its work.</p>
+        <p class="note">The AI is Qwen2.5 (3B, or 1.5B on Chromebooks and older computers), run in your browser by WebLLM.</p>
         <p class="note">Use made-up names only.</p>
       </div>
     </aside>
@@ -238,8 +239,12 @@
           <button type="button" id="slides-approve" class="main-button">Approve</button>
           <button type="button" id="slides-present" disabled>▶ Slideshow</button>
           <button type="button" id="slides-print" disabled>Print</button>
+          <button type="button" id="slides-canva" disabled>Open in Canva</button>
         </div>
         <p id="slides-approved" role="status"></p>
+        <p id="canva-help" hidden>1. In the print box, choose <strong>Save as PDF</strong>.
+          2. <a href="https://www.canva.com/" target="_blank" rel="noopener">Open Canva</a>.
+          3. Upload your PDF there to edit it.</p>
       </div>
         </div>
       </div>

@@ -276,7 +276,8 @@ function draftMessage({ kind, child, teacher, notes }, version = 0) {
 
 function toSlides(raw) {
   const slides = (Array.isArray(raw?.slides) ? raw.slides : [])
-    .map((s) => ({ title: text(s?.title), emoji: [...text(s?.emoji)].slice(0, 4).join("") || "⭐", bullets: (Array.isArray(s?.bullets) ? s.bullets : []).map(text).filter(Boolean), tip: text(s?.tip) }))
+    .map((s) => ({ title: text(s?.title), // The AI sometimes writes ":leaf:" instead of a real emoji, so keep only real ones.
+      emoji: /\p{Extended_Pictographic}/u.test(text(s?.emoji)) ? [...text(s.emoji)].slice(0, 4).join("") : "⭐", bullets: (Array.isArray(s?.bullets) ? s.bullets : []).map(text).filter(Boolean), tip: text(s?.tip) }))
     .filter((s) => s.title || s.bullets.length);
   if (slides.length === 0) throw new Error("The draft had no slides.");
   // Keep the words on the slide: 2 lines on the first one, 4 on the others.
@@ -313,7 +314,8 @@ function frameSlides(request, raw) {
     const bullets = (Array.isArray(lines) ? lines : []).map(text).filter(Boolean).slice(0, 4);
     return bullets.length ? [{ title, emoji, bullets, tip: "" }] : [];
   };
-  return [...frame.slice(0, 2), ...extra("Words to know", "📖", raw.words), ...teaching,
+  return [...frame.slice(0, 2), ...extra("Words to know", "📖", (Array.isArray(raw.words) ? raw.words : [])
+    .map((w) => (w?.word && w?.meaning ? `${text(w.word)}: ${text(w.meaning)}` : w?.word ?? w))), ...teaching,
     ...extra("Picture this", "🌍", raw.examples), ...extra("Try it", "🤝", raw.activity),
     ...extra("Quick check", "❓", raw.quiz), ...extra("Think and talk", "💬", raw.talk), ...frame.slice(-2)];
 }
