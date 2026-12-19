@@ -314,7 +314,8 @@ function frameSlides(request, raw) {
     return bullets.length ? [{ title, emoji, bullets, tip: "" }] : [];
   };
   return [...frame.slice(0, 2), ...extra("Words to know", "📖", raw.words), ...teaching,
-    ...extra("Try it", "🤝", raw.activity), ...frame.slice(-2)];
+    ...extra("Picture this", "🌍", raw.examples), ...extra("Try it", "🤝", raw.activity),
+    ...extra("Quick check", "❓", raw.quiz), ...extra("Think and talk", "💬", raw.talk), ...frame.slice(-2)];
 }
 
 // "Seven." and "seven" match, and so do "7" and "07".
