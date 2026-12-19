@@ -67,6 +67,13 @@ test("a photo with no questions is rejected", () => {
   assert.throws(() => d.toGradeItems({ items: [] }));
 });
 
+test("the AI can add a word slide and an activity slide", () => {
+  const slides = d.frameSlides({ topic: "Plants", notes: "Roots" },
+    { slides: [{ title: "Roots", bullets: ["a", "b", "c", "d"] }], words: ["Root: drinks water"], activity: ["Draw a plant."] });
+  assert.deepStrictEqual(slides.map((s) => s.title), ["Plants", "Today we will", "Words to know", "Roots", "Try it", "Let's review", "Great work!"]);
+  assert.strictEqual(slides[3].bullets.length, 4);
+});
+
 test("the AI's teaching slides go between the ready-made ones", () => {
   const request = { topic: "Plants", notes: "Roots drink water" };
   const slides = d.frameSlides(request, { slides: [{ title: "Roots", bullets: ["a", "b", "c"], tip: "Wiggle" }] });

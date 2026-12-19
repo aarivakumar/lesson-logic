@@ -88,9 +88,11 @@ $("slides-form").addEventListener("submit", async (event) => {
     status: $("slides-status"),
     prompt: `Write teaching slides for US grade ${r.grade} students about: ${r.topic}
 Write exactly one slide for each of these ideas: ${toList(r.notes).join("; ")}
-Each slide has a short title, 3 short sentences that explain the idea (under 10 words each, no emoji),
-one emoji, and a tip: one short question or activity.`,
-    shape: object({ slides: list(object({ title: str, bullets: list(str), emoji: str, tip: str })) }),
+Each slide has a short title, 4 short sentences (under 10 words each, no emoji): what it means, why it matters,
+how to do it, and one real example. Also give one emoji, and a tip: one short question or activity.
+Also give "words": 3 important words about ${r.topic}, each written as "word: simple meaning".
+Also give "activity": 3 short steps for a class activity about ${r.topic}.`,
+    shape: object({ slides: list(object({ title: str, bullets: list(str), emoji: str, tip: str })), words: list(str), activity: list(str) }),
     clean: (raw) => frameSlides(r, raw),
     example: () => draftSlides(r),
   });

@@ -4,7 +4,7 @@ const LOGI = {
   plans: ["📝", "I'll write a test. Number facts are ready right away!"],
   parents: ["✉️", "Tell me the news. I'll draft a kind note for families."],
   slides: ["🖥️", "Give me your ideas. I'll turn them into slides."],
-  grader: ["✅", "Show me a worksheet. I'll grade it, and you check it."],
+  grader: ["✅", "I can't grade worksheets yet. I'm still learning to read them."],
 };
 let holdUp = () => {}; // set once the 3D robot is ready
 

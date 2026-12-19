@@ -124,10 +124,10 @@ Every question must be about this goal: ${r.goal}. Do not write about any other 
 Use short, simple words. Write 16 different test questions answered on paper.
 Never mention a picture or diagram in a question, and never use emoji.
 Also give facts for a block diagram. If this topic has things that happen in order, list 3 or 4 short "steps" (1 or 2 words each).
-If not, leave "steps" empty and list 3 "pairs" that go together, such as thing "Fish", match "Ocean".
+If not, leave "steps" empty and list 3 "pairs" of a "thing" and its "match". The steps and pairs must be about this goal too: ${r.goal}.
 Each question must have exactly one clear, short answer.
 ${r.style === "write" ? "Use an empty choices list for every question." : "For every question, give 3 different choices, one of them exactly the answer."}
-For math facts write the question like "3 + 4 =". Give the correct short answer for each question.
+${/math/i.test(r.subject) ? 'For math facts write the question like "3 + 4 =".' : ""} Give the correct short answer for each question.
 Add a word bank only if it helps. This is draft number ${planVersion + 1}.`,
     shape: object({ title: str, directions: str, wordBank: list(str), questions: { ...list(object({ q: str, answer: str, choices: list(str) })), minItems: 16, maxItems: 16 },
       steps: list(str), pairs: list(object({ thing: str, match: str })) }),
