@@ -10,6 +10,8 @@ const MOTIONS = ["bounce", "wiggle", "float", "pulse", "spin"];
 function setSlidesApproved(approved) {
   $("slides-present").disabled = !approved;
   $("slides-print").disabled = !approved;
+  $("slides-canva").disabled = !approved;
+  if (!approved) $("canva-help").hidden = true;
   $("slides-approved").textContent = approved ? "Approved. You can play or print it." : "";
 }
 
@@ -37,7 +39,10 @@ function renderSlide(slide, index, canEdit = false) {
     if (tip) changed(tip, () => { slide.tip = tip.textContent.trim(); });
     if (!slide.picture) changed(sticker, () => { slide.emoji = sticker.textContent; });
   }
-  return make("div", { className: `slide ${slide.background || theme()} ${index === 0 ? "cover" : ""}` },
+  // Slides with lots of words get smaller letters, so nothing is cut off.
+  const letters = [slide.title, ...slide.bullets, slide.tip ?? ""].join(" ").length;
+  const size = letters > 340 ? "fuller" : letters > 190 ? "full" : "";
+  return make("div", { className: `slide ${slide.background || theme()} ${index === 0 ? "cover" : ""} ${size}` },
     make("div", { className: "slide-inside" },
       make("div", { className: "words" }, title, bullets, tip),
       sticker));
@@ -88,14 +93,15 @@ $("slides-form").addEventListener("submit", async (event) => {
     status: $("slides-status"),
     prompt: `Write teaching slides for US grade ${r.grade} students about: ${r.topic}
 Write exactly one slide for each of these ideas: ${toList(r.notes).join("; ")}
-Each slide has a short title, 4 short sentences (under 10 words each, no emoji): what it means, why it matters,
-how to do it, and one real example. Also give one emoji, and a tip: one short question or activity.
-Also give "words": 3 important words about ${r.topic}, each written as "word: simple meaning".
+Use only easy words that a grade ${r.grade} child knows. Only say things you are sure are true.
+Each slide has a short title, 4 very short sentences (at most 8 words each, no emoji): what it means, why it matters,
+how it works, and one real example. Do not start a sentence with a label like "What:". Also give one emoji, and a tip: one short question or activity.
+Also give "words": 3 important words about ${r.topic}, each with a "meaning" of at most 8 easy words.
 Also give "activity": 3 short steps for a class activity about ${r.topic}.
 Also give "examples": 3 real-life examples of ${r.topic}.
 Also give "quiz": 3 short questions to check what students learned about ${r.topic}.
 Also give "talk": 2 questions for partners to talk about, about ${r.topic}.`,
-    shape: object({ slides: list(object({ title: str, bullets: list(str), emoji: str, tip: str })), words: list(str), activity: list(str), examples: list(str), quiz: list(str), talk: list(str) }),
+    shape: object({ slides: list(object({ title: str, bullets: list(str), emoji: str, tip: str })), words: list(object({ word: str, meaning: str })), activity: list(str), examples: list(str), quiz: list(str), talk: list(str) }),
     clean: (raw) => frameSlides(r, raw),
     example: () => draftSlides(r),
   });
@@ -114,6 +120,11 @@ $("slides-earlier").addEventListener("click", () => moveSlide(-1));
 $("slides-later").addEventListener("click", () => moveSlide(1));
 $("slides-approve").addEventListener("click", () => setSlidesApproved(slides.length > 0));
 $("slides-print").addEventListener("click", () => window.print());
+// Canva can't get the slides by itself without a secret key, so the teacher saves a PDF and uploads it.
+$("slides-canva").addEventListener("click", () => {
+  $("canva-help").hidden = false;
+  window.print();
+});
 
 // --- Changing how this slide looks ---
 $("slide-background").addEventListener("change", (event) => changeSlides(() => {

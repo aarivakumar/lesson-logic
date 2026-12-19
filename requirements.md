@@ -359,3 +359,25 @@ gemma3 with instructions and an example for that job. They are not newly trained
   Benchmark. It writes tests, parent messages, and slides. Phones and tablets do not get the
   download button. Photo grading is off until we find an AI that reads pictures. This replaces
   the Ollama and specialist model plans above.
+
+## Open in Canva
+- **Status:** Building
+- **Asked by:** Aariv, Dec 19
+- **Who it's for:** K–5 teachers who made slides in Lesson Logic.
+- **Problem or need:** They want to polish their slides in Canva before class.
+- **Why they have it:** Canva has many more pictures and design tools than our app.
+- **Our idea:** An "Open in Canva" button saves the slides as a PDF and links to Canva. The teacher uploads the PDF there. No key and no login in our app.
+- **Other ideas we talked about:** A direct link to Canva (needs a secret key and a server). Canva's editor inside our app (we know of no way to do this for our site).
+- **User flow:**
+  1. The teacher makes slides and clicks "Approve".
+  2. They click "Open in Canva".
+  3. The print box opens. They choose "Save as PDF".
+  4. They click the Canva link, which opens in a new tab.
+  5. They upload the PDF in Canva and edit it.
+- **Done when:**
+  - [ ] The button only works after "Approve".
+  - [ ] The saved PDF has all the slides.
+  - [ ] Canva opens, and the uploaded PDF shows all the slides.
+
+**Local AI change (2026-12-19, Aariv):** Use Qwen2.5 3B where the computer can run it, because it made
+fewer mistakes in a two-lesson test. Chromebooks and computers without shader-f16 keep Qwen2.5 1.5B.
