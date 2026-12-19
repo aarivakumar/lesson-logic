@@ -33,7 +33,6 @@ Kids in elementary and middle school. Please:
 |---|---|
 | `site/` | The web app. Only this folder goes online |
 | `tests/` | Automatic tests |
-| `models/` | Instructions for the 4 specialist AI models (`bash scripts/make-models.sh`) |
 | `scripts/check.sh` | Checks the code for mistakes |
 | `docs/` | Research, user flows, and alpha testing notes |
 | `.github/workflows/pages.yml` | Checks pull requests and puts the site on GitHub Pages |
@@ -48,9 +47,8 @@ The shared skills read this section, so keep it up to date.
 
 - **Repo:** `aarivakumar/lesson-logic`
 - **Live site:** https://aarivakumar.github.io/lesson-logic (after a grown-up turns on Pages)
-- **Extra tools:** Python 3 (`python3 --version`), Node.js 18 or newer (`node --version`). Optional, with a grown-up:
-  Ollama with `gemma3:4b` for local AI
-- **Run it:** `python3 -m http.server 8000 --directory site`, then open http://localhost:8000
+- **Extra tools:** Python 3 (`python3 --version`), Node.js 18 or newer (`node --version`).
+- **Run it:** `python3 -m http.server 8001 --directory site`, then open http://localhost:8001
 - **Check it:** `bash scripts/check.sh`
 - **Try it like a user:** open the page, look for red errors in the Console (F12), and try a
   phone-size screen

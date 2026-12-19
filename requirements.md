@@ -337,3 +337,25 @@ gemma3 with instructions and an example for that job. They are not newly trained
   - [ ] "Telling time" makes a test with clocks and correct answers.
   - [ ] I can get multiple choice questions.
   - [ ] The printed test shows the pictures.
+
+## AI in the browser
+- **Status:** Building
+- **Asked by:** Aariv, 2026-12-18 (a grown-up OK'd adding the WebLLM library)
+- **Who it's for:** US teachers of grades K–5 who use the online app.
+- **Problem or need:** The online app cannot use AI without extra setup on the computer.
+- **Why they have it:** Ollama must be installed, and it blocks our online link until a setting is changed with an admin password.
+- **Our idea:** A button downloads a small AI (Qwen2.5 1.5B, about 1 GB) that runs inside the web page, using the free WebLLM library in `site/vendor/`. No key. What the teacher types stays on their computer. Start with Test maker only.
+- **Other ideas we talked about:** Change the Ollama setting (needs a password on every computer). An online AI service (needs a secret key and a server).
+- **User flow:**
+  1. The teacher opens the online app and clicks "Get the AI".
+  2. They see the download progress.
+  3. They make a test, check it, and approve it.
+  4. If the computer cannot run it, they see a kind message and get example drafts.
+- **Done when:**
+  - [ ] On the online link, "Get the AI" finishes downloading.
+  - [ ] Test maker makes a test about the goal I typed.
+  - [ ] On a computer without WebGPU, the app says so and still makes example drafts.
+- **Change (2026-12-18, Aariv):** Remove Ollama. All AI runs in the browser, like the Pyinsect
+  Benchmark. It writes tests, parent messages, and slides. Phones and tablets do not get the
+  download button. Photo grading is off until we find an AI that reads pictures. This replaces
+  the Ollama and specialist model plans above.

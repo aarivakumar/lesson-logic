@@ -4,18 +4,12 @@ An AI teaching assistant for US teachers of grades K–5. It will help them make
 draft messages for parents. Right now it is a practice version: you can try the test maker and parent
 messages, a slideshow maker, and a smart grader.
 
-## Local AI (optional)
+## The AI (optional)
 
-With [Ollama](https://ollama.com) running on your computer, the app writes drafts with AI.
-Ask a grown-up to install it, then run `ollama pull gemma3:4b` (about 3.4 GB, and it can read
-pictures). Without Ollama, the app makes example drafts.
-
-On the published site, Ollama also needs the site's address in its `OLLAMA_ORIGINS` setting.
-We have not tested that yet.
-
-Each tool can use its own specialist model. After installing Ollama, run
-`bash scripts/make-models.sh` once. Their instructions are in `models/`. These are not newly
-trained models: each is gemma3 with its own instructions and an example.
+On a computer, click **Get the AI for this browser**. It downloads a small AI (about 1 GB) that
+runs inside the web page. There is nothing to install and no key. The browser needs WebGPU
+(a way for web pages to use the graphics chip). Phones and tablets get example drafts.
+Photo grading is not ready yet.
 
 ## Set up
 
@@ -29,10 +23,10 @@ git submodule update --init                          # if skills/shared/ is empt
 ## Run it
 
 ```sh
-python3 -m http.server 8000 --directory site
+python3 -m http.server 8001 --directory site
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8001.
 
 ## Check it
 
