@@ -96,6 +96,29 @@ async function gradePhoto(file) {
   graded = items;
 }
 
+// The box grows like a magnifying glass when a file is dragged over it.
+for (const type of ["dragenter", "dragover"]) {
+  $("drop").addEventListener(type, (event) => {
+    event.preventDefault(); // without this, the browser opens the file instead
+    $("drop").classList.add("over");
+  });
+}
+$("drop").addEventListener("dragleave", (event) => {
+  if (!$("drop").contains(event.relatedTarget)) $("drop").classList.remove("over");
+});
+$("drop").addEventListener("drop", (event) => {
+  event.preventDefault();
+  $("drop").classList.remove("over");
+  const file = event.dataTransfer.files[0];
+  if (!file) return;
+  if (file.type !== "application/pdf" && !file.type.startsWith("image/")) {
+    $("drop-name").textContent = "Please use a PDF or a picture.";
+    return;
+  }
+  $("grade-photo").files = event.dataTransfer.files;
+  $("grade-photo").dispatchEvent(new Event("change"));
+});
+
 $("grade-photo").addEventListener("change", async (event) => {
   const input = event.target;
   const file = input.files[0];
@@ -103,6 +126,8 @@ $("grade-photo").addEventListener("change", async (event) => {
   input.value = "";
   $("grade-result").hidden = true;
   setGradeApproved(false);
+  // Say it inside the box, where the teacher can see it without scrolling.
+  $("drop-name").textContent = canReadPictures() ? file.name : `Got "${file.name}". I can't grade it yet.`;
   if (!canReadPictures()) {
     $("grade-status").textContent = "Sorry, photo grading is not ready yet.";
     return;

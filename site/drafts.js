@@ -279,8 +279,8 @@ function toSlides(raw) {
     .map((s) => ({ title: text(s?.title), emoji: [...text(s?.emoji)].slice(0, 4).join("") || "⭐", bullets: (Array.isArray(s?.bullets) ? s.bullets : []).map(text).filter(Boolean), tip: text(s?.tip) }))
     .filter((s) => s.title || s.bullets.length);
   if (slides.length === 0) throw new Error("The draft had no slides.");
-  // Keep the words on the slide: 2 lines on the first one, 3 on the others.
-  slides.forEach((slide, i) => { slide.bullets = slide.bullets.slice(0, i === 0 ? 2 : 3); });
+  // Keep the words on the slide: 2 lines on the first one, 4 on the others.
+  slides.forEach((slide, i) => { slide.bullets = slide.bullets.slice(0, i === 0 ? 2 : 4); });
   return slides;
 }
 
@@ -308,7 +308,13 @@ function frameSlides(request, raw) {
   const frame = draftSlides(request);
   const teaching = toSlides({ slides: [frame[0], ...(Array.isArray(raw?.slides) ? raw.slides : [])] }).slice(1);
   if (teaching.length === 0) throw new Error("The draft had no slides.");
-  return [...frame.slice(0, 2), ...teaching, ...frame.slice(-2)];
+  // Extra slides, only if the AI gave something to put on them.
+  const extra = (title, emoji, lines) => {
+    const bullets = (Array.isArray(lines) ? lines : []).map(text).filter(Boolean).slice(0, 4);
+    return bullets.length ? [{ title, emoji, bullets, tip: "" }] : [];
+  };
+  return [...frame.slice(0, 2), ...extra("Words to know", "📖", raw.words), ...teaching,
+    ...extra("Try it", "🤝", raw.activity), ...frame.slice(-2)];
 }
 
 // "Seven." and "seven" match, and so do "7" and "07".

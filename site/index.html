@@ -252,8 +252,12 @@
       </div>
       <div class="work">
         <div class="card">
-      <label class="drop">Photo of a finished worksheet
-        <input type="file" id="grade-photo" accept="image/*" disabled>
+      <label class="drop" id="drop">
+        <span class="drop-icon" aria-hidden="true">📄</span>
+        <strong>Drop a worksheet here</strong>
+        <small>PDF or picture, or click to choose</small>
+        <span id="drop-name" role="status"></span>
+        <input type="file" id="grade-photo" accept="application/pdf,image/*">
       </label>
       <p class="note">Made-up work only.</p>
       <img id="grade-preview" alt="The worksheet photo you picked" hidden>

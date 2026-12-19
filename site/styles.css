@@ -146,7 +146,17 @@ fieldset { margin: 0 0 0.75rem; border: 1px solid var(--line); border-radius: 0.
 
 /* Smart grader */
 .drop { border: 2px dashed var(--blue); border-radius: 0.75rem; padding: 1.5rem 1rem; text-align: center; background: #f2f6ff; cursor: pointer; }
-.drop input { margin-top: 0.75rem; }
+/* The plain file button is hidden. Clicking the box, or pressing Tab and Enter, still works. */
+.drop { position: relative; }
+.drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.drop:focus-within { outline: 3px solid var(--orange); outline-offset: 2px; }
+.drop { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 2.5rem 1rem; transition: transform 0.2s, box-shadow 0.2s; }
+.drop-icon { font-size: 3.5rem; line-height: 1; transition: transform 0.2s; transform-origin: bottom; }
+.drop small { font-weight: 400; color: var(--soft); }
+.drop:hover { box-shadow: 0 8px 30px #1f5fc433; }
+.drop.over { transform: scale(1.08); border-style: solid; background: #e6eefb; box-shadow: 0 0 0 6px #ffbd5966, 0 16px 40px #1f5fc455; }
+.drop.over .drop-icon { transform: scale(1.3) rotate(-6deg); }
+@media (prefers-reduced-motion: reduce) { .drop, .drop-icon { transition: none; } }
 #grade-preview { display: block; max-width: 100%; margin-top: 0.75rem; border: 1px solid var(--line); border-radius: 0.5rem; }
 .score { font-size: 1.6rem; }
 #graded { overflow-x: auto; }
@@ -308,7 +318,10 @@ html:has(#show[open]) { overflow: hidden; }
 /* Logi at work */
 .work { grid-template-columns: minmax(0, 1fr) 18rem; }
 .work > .output { grid-column: 1 / -1; }
-@media (max-width: 60rem) { .work { grid-template-columns: minmax(0, 1fr); } }
+/* The first row is a full screen tall, so the teacher scrolls down to see results. */
+.work { grid-template-rows: minmax(100vh, max-content); }
+.work > .card:not(.output) { align-self: start; }
+@media (max-width: 60rem) { .work { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } }
 #maker { align-self: start; padding: 0.75rem; text-align: center; background: white; border: 3px solid var(--navy); border-radius: 1.2rem; }
 #maker-stage #logi { display: block; width: min(100%, 62vh); margin: 0 auto; }
 #maker-says { margin: 0.25rem 0 0.5rem; font-weight: 700; font-size: 1.3rem; }
