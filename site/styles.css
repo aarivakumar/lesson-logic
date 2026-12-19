@@ -332,3 +332,23 @@ html:has(#show[open]) { overflow: hidden; }
 .picture-q { display: block; max-width: 100%; height: auto; margin: 0.5rem 0; font-family: Georgia, serif; }
 .choices { margin: 0.4rem 0; padding-left: 1.75rem; font-size: 1.05rem; }
 .questions .choices li { margin-bottom: 0.3rem; }
+
+/* A richer slide design: a color bar, a card for the words, and a round frame for the picture. */
+.slide-inside { background: var(--bg); box-shadow: inset 0 0 0 1cqw color-mix(in srgb, var(--accent) 85%, transparent); }
+.slide-title { align-self: flex-start; display: inline-block; font-weight: 800; letter-spacing: -0.02em; }
+.slide-title::after { content: ""; display: block; width: 12cqw; height: 1cqw; margin-top: 0.8cqw; border-radius: 1cqw; background: var(--accent); }
+.bullets { padding: 1.5cqw 2.2cqw; border-left: 1.2cqw solid var(--accent); border-radius: 1.8cqw; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.sticker { flex: none; width: 24cqw; height: 24cqw; min-width: 0; display: grid; place-items: center; border-radius: 50%;
+  background: color-mix(in srgb, var(--pop) 70%, transparent); border: 0.8cqw solid var(--accent);
+  box-shadow: 0 0 0 1.8cqw color-mix(in srgb, var(--accent) 20%, transparent); font-size: 13cqw; }
+.tip { border-style: solid; border-color: transparent; background: var(--accent); color: white; border-radius: 10cqw; padding-inline: 2.5cqw; }
+/* These themes have a light highlight color, so the words on it are dark. */
+:is(.ocean, .chalk, .space, .sunset) .tip { color: #101b2d; }
+.cover .slide-title { align-self: center; }
+.cover .slide-title::after { margin-inline: auto; }
+.cover .bullets { border-left: 0; }
+.cover .sticker { width: 17cqw; height: 17cqw; font-size: 9cqw; }
+/* A sprinkle of small dots in the corner */
+.words::before { content: ""; position: absolute; right: 4cqw; bottom: 4cqw; width: 14cqw; height: 8cqw; opacity: 0.35; pointer-events: none;
+  background: radial-gradient(var(--accent) 0.6cqw, transparent 0.7cqw) 0 0 / 2.8cqw 2.8cqw; }
+.cover .words::before { display: none; } /* the dots would sit on top of the words */
