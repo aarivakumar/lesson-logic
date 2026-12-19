@@ -91,15 +91,26 @@ async function getBrowserAI() {
     await findModels();
     $("model").value = "browser";
     button.hidden = true;
+    localStorage.setItem("aiSaved", BROWSER_MODEL); // remember for next time
+    navigator.storage?.persist?.(); // ask the browser not to delete the saved AI
     status.textContent = "Ready! Check everything it writes.";
   } catch (error) {
     console.warn(error);
-    status.textContent = "The AI did not load. Check the internet and try again.";
+    status.textContent = `The AI did not load. The reason: ${String(error?.message || error).slice(0, 200)}`;
   } finally {
     button.disabled = false;
   }
 }
 $("browser-ai").addEventListener("click", getBrowserAI);
+
+// If the AI was downloaded before, get it ready without asking the teacher to click again.
+async function loadSavedAI() {
+  if (onPhone || localStorage.getItem("aiSaved") !== BROWSER_MODEL) return;
+  const { hasModelInCache } = await import("./vendor/web-llm.js");
+  // If the browser deleted it, wait for a click. We never download without asking.
+  if (await hasModelInCache(BROWSER_MODEL)) await getBrowserAI();
+}
+loadSavedAI().catch((error) => console.warn(error));
 
 if (onPhone) {
   $("browser-ai").hidden = true;
