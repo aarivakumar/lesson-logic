@@ -28,7 +28,7 @@ async function askModel(prompt, shape, images, temperature = 0.4) {
     messages: [{ role: "user", content: prompt }],
     response_format: { type: "json_object", schema: JSON.stringify(shape) },
     temperature,
-    max_tokens: 2000,
+    max_tokens: 4000, // enough room for a 16-question test
   });
   return JSON.parse(answer.choices[0].message.content);
 }
@@ -50,7 +50,7 @@ async function makeDraft({ button, status, prompt, shape, clean, example }) {
   // Count the seconds, so the teacher can see it is still working.
   let seconds = 0;
   const tick = () => {
-    status.textContent = `⏳ The AI is writing… ${seconds++} seconds. This can take 1 to 2 minutes.`;
+    status.textContent = `⏳ The AI is writing… ${seconds++} seconds. This can take a few minutes.`;
   };
   tick();
   const timer = setInterval(tick, 1000);

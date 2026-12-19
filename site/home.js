@@ -19,7 +19,7 @@ for (const card of document.querySelectorAll(".tool")) {
   card.addEventListener("click", () => $(`tab-${card.dataset.tool}`).click());
 }
 
-// --- Logi at work: a small window where Logi makes what you asked for ---
+// --- Logi's window: next to the form, where Logi makes what you asked for ---
 let working = false;
 let jobKind = ""; // which tool Logi is working for
 let jobs = 0;
@@ -32,22 +32,24 @@ function logiWork(words) {
   jobKind = activeTab;
   if (jobKind === "slides") words = "Making your slides on my computer…";
   clearTimeout(hideTimer);
-  $("maker").hidden = false;
+  $("maker").classList.remove("resting");
   placeMaker();
   $("maker").scrollIntoView({ block: "nearest" });
   $("maker-says").textContent = words;
   dropProp();
 }
 
-// Logi's window sits inside the open tool, above the results, so it never covers anything.
+// On a tool page Logi sits next to the form. On the home page he goes back to the top.
 function placeMaker() {
   const spot = $(activeTab).querySelector(".output");
-  const logi = $("logi") || null;
-  if (spot && !$("maker").hidden) {
-    spot.prepend($("maker"));
+  const logi = $("logi");
+  $("maker").hidden = !spot;
+  if (spot) {
+    spot.before($("maker"));
     if (logi) $("maker-stage").append(logi);
+    if ($("maker").classList.contains("resting")) $("maker-says").textContent = LOGI[activeTab][1];
   } else if (logi) {
-    document.querySelector(".hero").prepend(logi); // on the home page
+    document.querySelector(".hero").prepend(logi);
   }
 }
 // If the teacher switches tools while Logi is busy, Logi comes too.
@@ -62,11 +64,10 @@ function logiDone(words = "Done!") {
   hideTimer = setTimeout(closeMaker, 5000);
 }
 
-// Puts Logi back on the home page.
+// The job is over, so Logi rests.
 function closeMaker() {
-  $("maker").hidden = true;
-  const logi = $("maker-stage").firstElementChild;
-  if (logi) document.querySelector(".hero").prepend(logi);
+  $("maker").classList.add("resting");
+  if (activeTab !== "home") $("maker-says").textContent = LOGI[activeTab][1];
   dropProp();
 }
 $("maker-close").addEventListener("click", closeMaker);
@@ -364,7 +365,8 @@ async function buildLogi() {
       camera.aspect = width / canvas.clientHeight;
       camera.updateProjectionMatrix();
     }
-    const done = !working && !$("maker").hidden;
+    const resting = $("maker").classList.contains("resting");
+    const done = !working && !resting;
     const slides = jobKind === "slides";
     const move = calm.matches ? 0 : 1;
     const waving = !working && now < waveUntil;
@@ -373,8 +375,8 @@ async function buildLogi() {
     // Write a page, slide it off, and start a new one if Logi is still busy.
     if (working && !wasWorking) { pageTime = 0; newPage(); }
     wasWorking = working;
-    if ($("maker").hidden) pageTime = WRITE + FLY;
-    const busyPage = !slides && pageTime < WRITE + FLY && !$("maker").hidden;
+    if (resting) pageTime = WRITE + FLY;
+    const busyPage = !slides && pageTime < WRITE + FLY && !resting;
     if (working || busyPage) pageTime += step * (!working && pageTime < WRITE ? 2 : 1); // hurry to finish
     if (working && pageTime >= WRITE + FLY) { pageTime = 0; newPage(); }
     writeTo(Math.min(pageTime / WRITE, 1) * total);
@@ -439,7 +441,7 @@ async function buildLogi() {
     rightArm.quaternion.slerp(aim, ease);
     rightArm.scale.y += (stretch - rightArm.scale.y) * ease;
     prop.scale.set(waving ? 0 : propSize, waving ? 0 : propSize, 1); // empty hand while waving
-    camera.position.z = $("maker").hidden ? 14.4 : 10.6;
+    camera.position.z = resting ? 14.4 : 10.6;
     renderer.render(scene, camera);
   });
 }

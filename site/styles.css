@@ -53,7 +53,7 @@ main { width: 100%; max-width: 80rem; padding: 1.5rem 2rem 3rem; }
 .page-head h2 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
 .page-head p { margin: 0.25rem 0 1.25rem; color: var(--soft); }
 
-/* The form is on top, and the result shows under it. */
+/* The form and Logi are side by side, and the result shows under them. */
 .work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 56rem; }
 /* The slide editor needs the whole width. */
 .work:has(#slides-result:not([hidden])) { max-width: none; }
@@ -306,9 +306,13 @@ html:has(#show[open]) { overflow: hidden; }
 .extra summary { cursor: pointer; color: var(--blue); }
 
 /* Logi at work */
-#maker { max-width: 30rem; margin: 0 auto 1rem; padding: 0.75rem; text-align: center; background: white; border: 3px solid var(--navy); border-radius: 1.2rem; }
+.work { grid-template-columns: minmax(0, 1fr) 18rem; }
+.work > .output { grid-column: 1 / -1; }
+@media (max-width: 60rem) { .work { grid-template-columns: minmax(0, 1fr); } }
+#maker { align-self: start; padding: 0.75rem; text-align: center; background: white; border: 3px solid var(--navy); border-radius: 1.2rem; }
 #maker-stage #logi { display: block; width: min(100%, 62vh); margin: 0 auto; }
 #maker-says { margin: 0.25rem 0 0.5rem; font-weight: 700; font-size: 1.3rem; }
+#maker.resting #maker-close { display: none; }
 @media print { #maker { display: none; } }
 
 /* Picture and multiple choice questions */
