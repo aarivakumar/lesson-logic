@@ -104,7 +104,7 @@ $("grade-photo").addEventListener("change", async (event) => {
   $("grade-result").hidden = true;
   setGradeApproved(false);
   if (!canReadPictures()) {
-    $("grade-status").textContent = "Grading needs a model that reads pictures (like gemma3). Ask a grown-up to set up Ollama.";
+    $("grade-status").textContent = "Sorry, photo grading is not ready yet.";
     return;
   }
   input.disabled = true;

@@ -1,75 +1,36 @@
-// Talks to Ollama, a free program that runs AI models on the teacher's own computer.
-// Nothing is sent to the internet, and there is no key or password.
-const OLLAMA = "http://localhost:11434";
-let localModels = [];
+// The AI runs inside the web page (WebLLM). Nothing to install, and no key or password.
+// What the teacher types stays on their computer. It only downloads if the teacher asks.
+const BROWSER_MODEL = "Qwen2.5-1.5B-Instruct-q4f32_1-MLC";
+let browserAI = null; // ready after the download
 
 const $ = (id) => document.getElementById(id);
 
-async function findModels() {
-  try {
-    const reply = await fetch(`${OLLAMA}/api/tags`, { signal: AbortSignal.timeout(3000) });
-    // Skip "cloud" models: they would send information off this computer.
-    localModels = (await reply.json()).models.filter((m) => !m.remote_host && !m.name.includes("cloud"));
-  } catch {
-    localModels = [];
-  }
-  const picker = $("model");
-  picker.replaceChildren(
-    ...localModels.filter((m) => !m.name.startsWith("lessonlogic-")).map((m) => new Option(m.name.startsWith("gemma3") && localModels.some((o) => o.name.startsWith("lessonlogic-"))
-      ? "Logi LLM + Logi VLM" : `${m.name} (on this computer)`, m.name)),
+// Phones and tablets don't have enough room for this AI, so we don't offer the download there.
+const onPhone = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // newer iPads say "Mac"
+
+// Fills the "Drafts written by" list.
+function findModels() {
+  $("model").replaceChildren(
+    ...(browserAI ? [new Option("AI in this browser", "browser")] : []),
     new Option("Example drafts (no AI)", "")
   );
-  // gemma3 can also read pictures, so pick it first.
-  const best = localModels.find((m) => m.name.startsWith("gemma3")) || localModels.find((m) => !m.name.startsWith("lessonlogic-"));
-  picker.value = best ? best.name : "";
-  $("model-help").hidden = localModels.length > 0;
-  warmUp();
+  $("model").value = browserAI ? "browser" : "";
 }
 
-// Loads the model before it is needed, so the first draft starts sooner.
-function warmUp() {
-  if (!$("model").value) return;
-  fetch(`${OLLAMA}/api/generate`, {
-    method: "POST",
-    body: JSON.stringify({ model: $("model").value, keep_alive: "30m" }),
-  }).catch(() => {});
-}
+// Grading needs an AI that can read pictures. The browser AI can't yet.
+const canReadPictures = () => false;
+const logiName = () => "the AI in this browser";
 
-const canReadPictures = () =>
-  Boolean(localModels.find((m) => m.name === $("model").value)?.capabilities?.includes("vision"));
-
-// Each tool has its own specialist model (made by scripts/make-models.sh).
-const SPECIALISTS = { plans: "test", parents: "parent", slides: "slides", grader: "grader" };
-function modelFor(tool) {
-  const picked = $("model").value;
-  const special = `lessonlogic-${SPECIALISTS[tool]}:latest`;
-  // The specialists are built from gemma3. If the teacher picks another model, use that one.
-  return picked.startsWith("gemma3") && localModels.some((m) => m.name === special) ? special : picked;
-}
-
-// The name the teacher sees. Logi VLM reads pictures, Logi LLM writes words.
-function logiName(tool) {
-  const used = modelFor(tool);
-  if (!used.startsWith("lessonlogic-")) return used;
-  return tool === "grader" ? "Logi VLM" : "Logi LLM";
-}
-
-// Asks the model, and makes it answer in the shape we want.
-async function askModel(prompt, shape, images, temperature = 0.4, tool = activeTab) {
-  const reply = await fetch(`${OLLAMA}/api/chat`, {
-    method: "POST",
-    body: JSON.stringify({
-      model: modelFor(tool),
-      messages: [{ role: "user", content: prompt, images }],
-      format: shape,
-      stream: false,
-      keep_alive: "30m",
-      options: { temperature },
-    }),
-    signal: AbortSignal.timeout(600000),
+// Asks the AI, and makes it answer in the shape we want.
+async function askModel(prompt, shape, images, temperature = 0.4) {
+  const answer = await browserAI.chat.completions.create({
+    messages: [{ role: "user", content: prompt }],
+    response_format: { type: "json_object", schema: JSON.stringify(shape) },
+    temperature,
+    max_tokens: 2000,
   });
-  if (!reply.ok) throw new Error(`The model answered with error ${reply.status}.`);
-  return JSON.parse((await reply.json()).message.content);
+  return JSON.parse(answer.choices[0].message.content);
 }
 
 const str = { type: "string" };
@@ -94,7 +55,7 @@ async function makeDraft({ button, status, prompt, shape, clean, example }) {
   tick();
   const timer = setInterval(tick, 1000);
   try {
-    const used = logiName(activeTab); // remember it before waiting
+    const used = logiName();
     const result = clean(await askModel(prompt, shape));
     status.textContent = `AI draft by ${used}. Check every fact and answer before you use it.`;
     logiDone("Done! Please check it.");
@@ -108,4 +69,39 @@ async function makeDraft({ button, status, prompt, shape, clean, example }) {
     clearInterval(timer);
     button.disabled = false;
   }
+}
+
+// "Get the AI" button: downloads the small model once. The browser keeps a copy.
+async function getBrowserAI() {
+  const button = $("browser-ai");
+  const status = $("browser-ai-status");
+  button.disabled = true;
+  status.textContent = "Checking this computer…";
+  try {
+    if (!(await navigator.gpu?.requestAdapter())) {
+      status.textContent = "Sorry, this browser cannot run the AI (it has no WebGPU). Example drafts still work.";
+      return;
+    }
+    const { CreateMLCEngine } = await import("./vendor/web-llm.js");
+    browserAI = await CreateMLCEngine(BROWSER_MODEL, {
+      initProgressCallback: ({ progress }) => {
+        status.textContent = `Getting the AI ready… ${Math.round(progress * 100)}%`;
+      },
+    });
+    await findModels();
+    $("model").value = "browser";
+    button.hidden = true;
+    status.textContent = "Ready! Check everything it writes.";
+  } catch (error) {
+    console.warn(error);
+    status.textContent = "The AI did not load. Check the internet and try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
+$("browser-ai").addEventListener("click", getBrowserAI);
+
+if (onPhone) {
+  $("browser-ai").hidden = true;
+  $("browser-ai-status").textContent = "AI needs a computer. Example drafts still work here.";
 }

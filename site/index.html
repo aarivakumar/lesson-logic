@@ -20,12 +20,12 @@
       <button type="button" id="tab-parents" aria-pressed="false"><span aria-hidden="true">✉️</span> Parent messages</button>
       <button type="button" id="tab-slides" aria-pressed="false"><span aria-hidden="true">🖥️</span> Slideshow maker</button>
       <button type="button" id="tab-grader" aria-pressed="false"><span aria-hidden="true">✅</span> Smart grader</button>
+      <a href="https://forms.gle/MDvtyewcfWWegmHKA" target="_blank" rel="noopener"><span aria-hidden="true">💬</span> Feedback</a>
       </nav>
       <div class="ai-bar">
 <label>Drafts written by <select id="model"></select></label>
-        <p class="note">Logi's models are built on gemma3 and run on this computer.</p>
-        <button type="button" id="model-refresh">Look again</button>
-<p class="note" id="model-help" hidden>No AI found on this computer. To use one, ask a grown-up to set up Ollama.</p>
+        <button type="button" id="browser-ai">Get the AI for this browser (about 1 GB)</button>
+        <p class="note" id="browser-ai-status" role="status">For tests, parent messages, and slides. It can make mistakes, so check its work.</p>
         <p class="note">Use made-up names only.</p>
       </div>
     </aside>
@@ -43,7 +43,7 @@
         <button type="button" class="tool" data-tool="plans"><span aria-hidden="true">📝</span><strong>Test maker</strong><small>Turn a goal into a test you can print.</small></button>
         <button type="button" class="tool" data-tool="parents"><span aria-hidden="true">✉️</span><strong>Parent messages</strong><small>Write a kind note to families.</small></button>
         <button type="button" class="tool" data-tool="slides"><span aria-hidden="true">🖥️</span><strong>Slideshow maker</strong><small>Make slides for the class screen.</small></button>
-        <button type="button" class="tool" data-tool="grader"><span aria-hidden="true">✅</span><strong>Smart grader</strong><small>Add a photo and get a score to check.</small></button>
+        <button type="button" class="tool" data-tool="grader"><span aria-hidden="true">✅</span><strong>Smart grader</strong><small>Photo grading is not ready yet.</small></button>
       </div>
     </section>
 
@@ -248,14 +248,14 @@
     <section id="grader" hidden>
       <div class="page-head">
         <h2>Smart grader</h2>
-        <p>Add a photo of a finished worksheet. It gets graded for you, then you check it.</p>
+        <p>Photo grading is not ready yet. The AI in the browser cannot read pictures.</p>
       </div>
       <div class="work">
         <div class="card">
       <label class="drop">Photo of a finished worksheet
-        <input type="file" id="grade-photo" accept="image/*">
+        <input type="file" id="grade-photo" accept="image/*" disabled>
       </label>
-      <p class="note">Grading starts as soon as you pick the photo. Made-up work only.</p>
+      <p class="note">Made-up work only.</p>
       <img id="grade-preview" alt="The worksheet photo you picked" hidden>
         </div>
         <div class="card output">

@@ -40,6 +40,9 @@ header p { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--soft); text-trans
 nav { display: flex; flex-direction: column; gap: 0.25rem; }
 nav button { text-align: left; border-color: transparent; color: var(--navy); background: transparent; }
 nav button:hover { background: #eef2f8; }
+/* The Feedback link looks like the menu buttons. */
+nav a { padding: 0.65rem 1rem; border: 1px solid transparent; border-radius: 0.5rem; color: var(--navy); font-weight: 600; text-decoration: none; }
+nav a:hover { background: #eef2f8; }
 nav button[aria-pressed="true"] { background: #e6eefb; color: var(--blue); font-weight: 700; }
 
 .ai-bar { margin-top: auto; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
@@ -50,9 +53,10 @@ main { width: 100%; max-width: 80rem; padding: 1.5rem 2rem 3rem; }
 .page-head h2 { margin: 0; font-size: 2rem; letter-spacing: -0.02em; }
 .page-head p { margin: 0.25rem 0 1.25rem; color: var(--soft); }
 
-.work { display: grid; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+/* The form is on top, and the result shows under it. */
+.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 56rem; }
 /* The slide editor needs the whole width. */
-.work:has(#slides-result:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+.work:has(#slides-result:not([hidden])) { max-width: none; }
 
 .card {
   background: white;
@@ -64,7 +68,7 @@ main { width: 100%; max-width: 80rem; padding: 1.5rem 2rem 3rem; }
 .output > [role="status"]:first-of-type { margin-top: 0; font-weight: 600; color: var(--blue); }
 .output h3:first-child { margin-top: 0; }
 
-.empty { display: flex; flex-direction: column; align-items: center; padding: 4rem 1rem; color: var(--soft); text-align: center; }
+.empty { display: flex; flex-direction: column; align-items: center; padding: 1.5rem 1rem; color: var(--soft); text-align: center; }
 .empty span { font-size: 3rem; }
 .output:has(> [id$="-result"]:not([hidden])) > .empty,
 .output:has(> [role="status"]:not(:empty)) > .empty { display: none; }
@@ -103,10 +107,6 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 fieldset { margin: 0 0 0.75rem; border: 1px solid var(--line); border-radius: 0.5rem; }
 
-@media (max-width: 62rem) {
-  .work { grid-template-columns: minmax(0, 1fr); }
-  .empty { padding: 1.5rem 1rem; }
-}
 @media (max-width: 45rem) {
   .app { display: block; }
   .app aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -284,7 +284,7 @@ html:has(#show[open]) { overflow: hidden; }
 /* Phone: show the menu as a 2 by 2 grid. */
 @media (max-width: 45rem) {
   nav { display: grid; grid-template-columns: 1fr 1fr; }
-  nav button { padding: 0.5rem 0.4rem; font-size: 0.9rem; }
+  nav button, nav a { padding: 0.5rem 0.4rem; font-size: 0.9rem; text-align: center; }
 }
 #plan-result details { margin-bottom: 0.75rem; }
 #graded th:nth-child(3) { white-space: nowrap; }

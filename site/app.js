@@ -240,5 +240,4 @@ window.addEventListener("beforeprint", () => {
   $("print-area").replaceChildren(...(copies.length ? copies : ["Draft and approve something first, then print."]));
 });
 
-$("model-refresh").addEventListener("click", findModels);
 findModels();
