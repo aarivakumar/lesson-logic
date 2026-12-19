@@ -333,22 +333,20 @@ html:has(#show[open]) { overflow: hidden; }
 .choices { margin: 0.4rem 0; padding-left: 1.75rem; font-size: 1.05rem; }
 .questions .choices li { margin-bottom: 0.3rem; }
 
-/* A richer slide design: a color bar, a card for the words, and a round frame for the picture. */
-.slide-inside { background: var(--bg); box-shadow: inset 0 0 0 1cqw color-mix(in srgb, var(--accent) 85%, transparent); }
-.slide-title { align-self: flex-start; display: inline-block; font-weight: 800; letter-spacing: -0.02em; }
-.slide-title::after { content: ""; display: block; width: 12cqw; height: 1cqw; margin-top: 0.8cqw; border-radius: 1cqw; background: var(--accent); }
-.bullets { padding: 1.5cqw 2.2cqw; border-left: 1.2cqw solid var(--accent); border-radius: 1.8cqw; background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.sticker { flex: none; width: 24cqw; height: 24cqw; min-width: 0; display: grid; place-items: center; border-radius: 50%;
-  background: color-mix(in srgb, var(--pop) 70%, transparent); border: 0.8cqw solid var(--accent);
-  box-shadow: 0 0 0 1.8cqw color-mix(in srgb, var(--accent) 20%, transparent); font-size: 13cqw; }
-.tip { border-style: solid; border-color: transparent; background: var(--accent); color: white; border-radius: 10cqw; padding-inline: 2.5cqw; }
-/* These themes have a light highlight color, so the words on it are dark. */
-:is(.ocean, .chalk, .space, .sunset) .tip { color: #101b2d; }
-.cover .slide-title { align-self: center; }
-.cover .slide-title::after { margin-inline: auto; }
-.cover .bullets { border-left: 0; }
-.cover .sticker { width: 17cqw; height: 17cqw; font-size: 9cqw; }
-/* A sprinkle of small dots in the corner */
-.words::before { content: ""; position: absolute; right: 4cqw; bottom: 4cqw; width: 14cqw; height: 8cqw; opacity: 0.35; pointer-events: none;
-  background: radial-gradient(var(--accent) 0.6cqw, transparent 0.7cqw) 0 0 / 2.8cqw 2.8cqw; }
-.cover .words::before { display: none; } /* the dots would sit on top of the words */
+/* Professional slide design: lots of space, one color panel for the picture, and clear titles. */
+.slide-inside { gap: 6cqw; padding: 5cqw 6cqw 5cqw 7cqw; background: var(--bg); }
+/* A thin color bar on the left, and a panel on the right behind the picture. */
+.slide-inside::before { width: 1.4cqw; height: auto; inset: 0 auto 0 0; border-radius: 0; background: var(--accent); }
+.slide-inside::after { width: 31cqw; height: auto; inset: 0 0 0 auto; border-radius: 0; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.slide-title { font-size: 5.2cqw; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 2.5cqw; }
+.bullets { font-size: 2.7cqw; line-height: 1.75; }
+.sticker { flex: none; width: 22cqw; min-width: 0; font-size: 14cqw; }
+.picture { width: 22cqw; }
+.tip { margin-top: 2.5cqw; padding: 1.2cqw 0 0; font-size: 2.3cqw; border: 0; border-top: 0.25cqw solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 0; }
+.tip::before { content: "TRY IT  "; white-space: pre; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); }
+/* The first slide is a title page. */
+.cover .slide-inside { gap: 2.5cqw; }
+.cover .slide-inside::after { width: auto; height: 1.4cqw; inset: auto 0 0 0; background: var(--accent); }
+.cover .slide-title { font-size: 8.5cqw; margin-bottom: 1.5cqw; }
+.cover .bullets { font-size: 2.6cqw; line-height: 1.5; opacity: 0.85; }
+.cover .sticker { width: auto; font-size: 10cqw; }
