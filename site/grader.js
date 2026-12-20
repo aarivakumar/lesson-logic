@@ -1,6 +1,6 @@
 // Smart grader: add a photo of a finished worksheet and it gets graded. The teacher has the final say.
 // Reading a photo uses a free AI on this computer (Ollama), so the photo never leaves it.
-// Without that AI (like on the online site), the teacher types the answers instead.
+// Without that AI (on most computers), the teacher types the answers instead.
 let graded = []; // { q, written, answer, point, state }
 let gradedName = "";
 
@@ -51,10 +51,11 @@ function drawGrade() {
 
 const OLLAMA = "http://localhost:11434/api/";
 const GRADER_MODEL = "lessonlogic-grader";
-const onThisComputer = ["localhost", "127.0.0.1"].includes(location.hostname);
+// The pages that may use the AI on this computer: our own copy, and our online site.
+const mayUseAI = ["localhost", "127.0.0.1", "aarivakumar.github.io"].includes(location.hostname);
 
 async function canReadPhotos() {
-  if (!onThisComputer) return false;
+  if (!mayUseAI) return false;
   try {
     const { models } = await (await fetch(`${OLLAMA}tags`)).json();
     return models.some((model) => model.name.split(":")[0] === GRADER_MODEL);
@@ -115,7 +116,8 @@ function showGrade(status) {
 }
 
 // When the AI can read photos, there is nothing to type, so the typing boxes go away.
-canReadPhotos().then((yes) => { $("grade-form").hidden = yes; });
+// We only look for the AI when the grader is opened, so other pages never ask the browser for permission.
+$("tab-grader").addEventListener("click", () => canReadPhotos().then((yes) => { $("grade-form").hidden = yes; }));
 
 // The box grows like a magnifying glass when a file is dragged over it.
 for (const type of ["dragenter", "dragover"]) {
