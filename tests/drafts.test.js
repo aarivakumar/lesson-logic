@@ -129,7 +129,7 @@ test("a block diagram never shows an answer to another question", () => {
 
 test("the right choice from the AI is not always A", () => {
   const item = { q: "Where do fish live?", answer: "Water", choices: ["Water", "Land", "Sky"] };
-  const sheet = d.toWorksheet({ questions: [item, item, item, item] }, { ...request, style: "choice" });
+  const sheet = d.toWorksheet({ questions: [1, 2, 3, 4].map((n) => ({ ...item, q: `${n}. ${item.q}` })) }, { ...request, style: "choice" });
   const spots = sheet.questions.map((q) => q.choices.indexOf("Water"));
   assert.ok(new Set(spots).size > 1, String(spots));
   assert.ok(sheet.questions.every((q) => q.choices.length === 3));
@@ -166,4 +166,11 @@ test("some of each gives half the questions choices", () => {
   assert.strictEqual(count("mixed"), 4);
   assert.strictEqual(count("choice"), 8);
   assert.strictEqual(count("write"), 0);
+});
+
+test("the right answer joins the wrong ones, and repeats are removed", () => {
+  const q = { q: "What do roots drink?", answer: "Water", wrong: ["Sand", "water"] };
+  const sheet = d.toWorksheet({ questions: [q, q] }, { subject: "Science", goal: "Plants", style: "choice" });
+  assert.strictEqual(sheet.questions.length, 1);
+  assert.deepStrictEqual([...sheet.questions[0].choices].sort(), ["Sand", "Water"]);
 });
