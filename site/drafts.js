@@ -73,19 +73,12 @@ const KNOWN_FACTS = [
   { goal: /seed.*grow|grow.*seed|how (a )?plants? grows?/i, steps: ["Seed", "Sprout", "Young plant", "Flowering plant"] },
   { goal: /habitat/i, pairs: [["Fish", "Ocean"], ["Camel", "Desert"], ["Monkey", "Rainforest"]].map(([thing, match]) => ({ thing, match })) },
 ];
-// The AI's "steps" only make sense when the topic really happens in order.
-const IN_ORDER = /\b(how|cycle|grow|grows|steps?|order|process|sequence|make|making)\b/i;
-
-// Block diagram questions, made by code from a list of facts.
-function diagramQuestions(aiFacts, { goal, style }) {
+// Block diagram questions, made by code from facts we checked.
+// Facts from the AI made confusing questions, so we don't use them.
+function diagramQuestions({ goal, style }) {
   const known = KNOWN_FACTS.find((fact) => fact.goal.test(text(goal)));
-  const raw = known ?? { ...aiFacts, steps: IN_ORDER.test(text(goal)) ? aiFacts?.steps : [] };
-  const short = (word) => word && word.length <= 16;
-  let steps = (Array.isArray(raw?.steps) ? raw.steps : []).map(plainWords);
-  steps = steps.length >= 3 && steps.every(short) && new Set(steps).size === steps.length ? steps.slice(0, 4) : [];
-  const pairs = (Array.isArray(raw?.pairs) ? raw.pairs : [])
-    .map((p) => [plainWords(p?.thing), plainWords(p?.match)])
-    .filter(([thing, match]) => short(thing) && short(match) && thing.toLowerCase() !== match.toLowerCase());
+  const steps = known?.steps ?? [];
+  const pairs = (known?.pairs ?? []).map((p) => [p.thing, p.match]);
   const q = "Which word goes in the box with the question mark?";
   let made = [];
   if (steps.length) {
@@ -235,7 +228,7 @@ function toWorksheet(raw, request) {
     // The small AI sometimes asks the same question twice.
     .filter((item, i, all) => all.findIndex((other) => other.q.toLowerCase() === item.q.toLowerCase()) === i);
   // Diagram questions take the place of the last written ones, so the test stays the same length.
-  const diagrams = diagramQuestions(raw, request);
+  const diagrams = diagramQuestions(request);
   if (diagrams.length) questions.splice(Math.max(questions.length - diagrams.length, 1), diagrams.length, ...diagrams);
   if (questions.length === 0) throw new Error("The draft had no questions.");
   return {

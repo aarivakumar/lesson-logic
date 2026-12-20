@@ -7,14 +7,6 @@ let player; // timer for auto-play
 const theme = () => $("theme").value;
 const MOTIONS = ["bounce", "wiggle", "float", "pulse", "spin"];
 
-function setSlidesApproved(approved) {
-  $("slides-present").disabled = !approved;
-  $("slides-print").disabled = !approved;
-  $("slides-canva").disabled = !approved;
-  if (!approved) $("canva-help").hidden = true;
-  $("slides-approved").textContent = approved ? "Approved. You can play or print it." : "";
-}
-
 // Draws one slide. The same drawing is used small, big, full screen, and on paper.
 function renderSlide(slide, index, canEdit = false) {
   const part = (tag, value, className) =>
@@ -31,7 +23,6 @@ function renderSlide(slide, index, canEdit = false) {
   if (canEdit) {
     const changed = (element, update) => element.addEventListener("input", () => {
       update();
-      setSlidesApproved(false);
       drawThumbs();
     });
     changed(title, () => { slide.title = title.textContent; });
@@ -60,6 +51,8 @@ function drawThumbs() {
 function drawDeck() {
   picked = Math.min(Math.max(picked, 0), slides.length - 1);
   drawThumbs();
+  // Nothing to play or print if every slide was removed.
+  for (const id of ["slides-present", "slides-print", "slides-canva"]) $(id).disabled = !slides.length;
   const slide = slides[picked];
   $("slide-background").value = slide?.background ?? "";
   $("slide-motion").value = slide?.motion ?? MOTIONS[picked % MOTIONS.length];
@@ -70,7 +63,6 @@ function drawDeck() {
 // Changes the list of slides, then draws it again.
 function changeSlides(change) {
   change();
-  setSlidesApproved(false);
   drawDeck();
 }
 function moveSlide(step) {
@@ -86,7 +78,7 @@ $("slides-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (slides.length && !confirm("Replace the slideshow you have now?")) return;
   const r = formData(event.target);
-  setSlidesApproved(false);
+  $("canva-help").hidden = true;
   $("slides-result").hidden = true;
   slides = await makeDraft({
     button: event.submitter,
@@ -118,7 +110,6 @@ $("slides-add").addEventListener("click", () => changeSlides(() => {
 $("slides-remove").addEventListener("click", () => changeSlides(() => slides.splice(picked, 1)));
 $("slides-earlier").addEventListener("click", () => moveSlide(-1));
 $("slides-later").addEventListener("click", () => moveSlide(1));
-$("slides-approve").addEventListener("click", () => setSlidesApproved(slides.length > 0));
 $("slides-print").addEventListener("click", () => window.print());
 // Canva can't get the slides by itself without a secret key, so the teacher saves a PDF and uploads it.
 $("slides-canva").addEventListener("click", () => {

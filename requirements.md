@@ -327,7 +327,7 @@ gemma3 with instructions and an example for that job. They are not newly trained
 - **Our idea:** Code draws the pictures (clocks, counting, place value blocks, fraction bars, bar graphs,
   shapes, number lines, block diagrams) and knows the right answers. Teachers can pick multiple choice.
   Pictures are chosen automatically. They are drawn by code (no emoji), including block
-  diagrams made from facts the AI lists.
+  diagrams made only from facts we checked (the AI's own facts made confusing questions).
 - **Other ideas we talked about:** AI-made pictures: not picked, because they are slow and can be wrong.
 - **User flow:**
   1. The teacher types a goal and picks a question type.
@@ -380,3 +380,5 @@ gemma3 with instructions and an example for that job. They are not newly trained
   - [ ] Canva opens, and the uploaded PDF shows all the slides.
 
 **Local AI change (2026-12-19, Aariv):** Tried Qwen2.5 3B, but it took too long to load. Keep Qwen2.5 1.5B.
+
+**No Approve button (2026-12-19, Aariv):** Print, copy, slideshow, and Open in Canva work right away. The teacher can still change the words first. This replaces the "approve" steps written above. A grown-up should check this, because AGENTS.md rule 6 says a teacher approves first.
