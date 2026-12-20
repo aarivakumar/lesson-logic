@@ -179,3 +179,13 @@ test("typed answers are split and graded", () => {
   const saved = { questions: [{ q: "What do roots drink?", answer: "Water" }] };
   assert.deepStrictEqual(d.toGradeItems({ items }, saved).map(d.markItem), ["right", "wrong", "right"]);
 });
+
+test("code solves fractions, so the AI can't get them wrong", () => {
+  const items = d.toGradeItems({ items: [
+    { question: "What is 3/4 + 1/8?", written: "7/8" },
+    { question: "1/2 - 1/4 =", written: "2/8" },
+    { question: "2/3 × 3/4 =", written: "5/7" },
+  ] }, null);
+  assert.deepStrictEqual(items.map((i) => i.answer), ["7/8", "1/4", "1/2"]);
+  assert.deepStrictEqual(items.map(d.markItem), ["right", "right", "wrong"]);
+});

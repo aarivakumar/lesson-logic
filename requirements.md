@@ -382,3 +382,5 @@ gemma3 with instructions and an example for that job. They are not newly trained
 **Local AI change (2026-12-19, Aariv):** Tried Qwen2.5 3B, but it took too long to load. Keep Qwen2.5 1.5B.
 
 **No Approve button (2026-12-19, Aariv):** Print, copy, slideshow, and Open in Canva work right away. The teacher can still change the words first. This replaces the "approve" steps written above. A grown-up should check this, because AGENTS.md rule 6 says a teacher approves first.\n\n**Typed grading (2026-12-19, Aariv):** The picture-reading AI crashed on our computer. For now the teacher types the answers from the worksheet, and code gives the score.\n
+
+**Photo grading on this computer (2026-12-19, Aariv):** When the app runs on localhost and Ollama has `lessonlogic-grader`, it reads the photo. The photo stays on the computer. The online site uses typed answers. A grown-up should check this, because Ollama was removed on 2026-12-18.

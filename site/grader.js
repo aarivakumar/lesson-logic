@@ -1,5 +1,6 @@
-// Smart grader: the teacher types what was written, and code gives the score.
-// No AI is needed, so it is instant. The teacher has the final say.
+// Smart grader: add a photo of a finished worksheet and it gets graded. The teacher has the final say.
+// Reading a photo uses a free AI on this computer (Ollama), so the photo never leaves it.
+// Without that AI (like on the online site), the teacher types the answers instead.
 let graded = []; // { q, written, answer, point, state }
 let gradedName = "";
 
@@ -48,6 +49,71 @@ function drawGrade() {
   );
 }
 
+const OLLAMA = "http://localhost:11434/api/";
+const GRADER_MODEL = "lessonlogic-grader";
+const onThisComputer = ["localhost", "127.0.0.1"].includes(location.hostname);
+
+async function canReadPhotos() {
+  if (!onThisComputer) return false;
+  try {
+    const { models } = await (await fetch(`${OLLAMA}tags`)).json();
+    return models.some((model) => model.name.split(":")[0] === GRADER_MODEL);
+  } catch {
+    return false; // Ollama is not running
+  }
+}
+
+async function askGrader(prompt, shape, images) {
+  const reply = await fetch(`${OLLAMA}chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: GRADER_MODEL, stream: false, format: shape, keep_alive: "30m",
+      options: { temperature: 0 }, messages: [{ role: "user", content: prompt, images }] }),
+  });
+  if (!reply.ok) throw new Error(`The grading AI said ${reply.status}.`);
+  return JSON.parse((await reply.json()).message.content);
+}
+
+async function gradePhoto(file) {
+  const url = await new Promise((done, fail) => {
+    const reader = new FileReader();
+    reader.onload = () => done(reader.result);
+    reader.onerror = fail;
+    reader.readAsDataURL(file);
+  });
+  const raw = await askGrader(
+    "This is a photo of a finished worksheet. For each question, copy the printed question, then copy exactly what was written as the answer. Do not correct mistakes. Use an empty string if there is no answer. Also copy the name, or use an empty string.",
+    object({ name: str, items: list(object({ question: str, written: str })) }),
+    [url.split(",")[1]]
+  );
+  const items = toGradeItems(raw, load(SHEET_KEY, null));
+
+  // Ask for the other correct answers without showing what was written, so it can't copy it.
+  const unknown = items.filter((item) => !item.answer);
+  if (unknown.length) {
+    try {
+      const reply = await askGrader(
+        `Give the correct short answer to each of these ${unknown.length} school questions, in order:\n${unknown.map((item, i) => `${i + 1}. ${item.q}`).join("\n")}`,
+        object({ answers: list(str) })
+      );
+      unknown.forEach((item, i) => { item.answer = String(reply.answers[i] ?? "").trim(); });
+    } catch (error) {
+      console.warn(error); // The teacher can type the missing answers in the table.
+    }
+  }
+  items.forEach(mark);
+  gradedName = String(raw.name ?? "").trim();
+  graded = items;
+}
+
+function showGrade(status) {
+  drawGrade();
+  $("grade-result").hidden = false;
+  $("grade-status").textContent = status;
+  $("grade-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  logiDone("Done! Please check the score.");
+}
+
 // The box grows like a magnifying glass when a file is dragged over it.
 for (const type of ["dragenter", "dragover"]) {
   $("drop").addEventListener(type, (event) => {
@@ -72,14 +138,39 @@ $("drop").addEventListener("drop", (event) => {
 });
 
 // The photo is shown so the teacher can read it while typing. It stays in this browser.
-$("grade-photo").addEventListener("change", (event) => {
+$("grade-photo").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   event.target.value = "";
   URL.revokeObjectURL($("grade-preview").src);
   $("grade-preview").src = URL.createObjectURL(file);
   $("grade-preview").hidden = false;
-  $("drop-name").textContent = `Got "${file.name}". Now type the answers below.`;
+  $("grade-result").hidden = true;
+  if (!(await canReadPhotos())) {
+    $("drop-name").textContent = `Got "${file.name}". Now type the answers below.`;
+    return;
+  }
+  $("drop-name").textContent = `Got "${file.name}". Reading it…`;
+  event.target.disabled = true;
+  logiWork("I'm grading it now…");
+  let seconds = 0;
+  const tick = () => { $("grade-status").textContent = `⏳ Grading… ${seconds++} seconds. This takes about 2 minutes.`; };
+  tick();
+  const timer = setInterval(tick, 1000);
+  try {
+    await gradePhoto(file);
+    clearInterval(timer);
+    $("drop-name").textContent = `Graded "${file.name}".`;
+    showGrade("The AI can misread, so check it against the photo. Click any answer to fix it.");
+  } catch (error) {
+    console.warn(error);
+    clearInterval(timer);
+    $("drop-name").textContent = `I couldn't read "${file.name}". Type the answers below.`;
+    $("grade-status").textContent = "Could not grade that photo. Try a brighter, straighter one.";
+    logiDone("I couldn't grade that photo.");
+  } finally {
+    event.target.disabled = false;
+  }
 });
 
 // Code does the grading: math is solved, and test answers come from the test made here.
@@ -94,11 +185,7 @@ $("grade-form").addEventListener("submit", (event) => {
   graded = toGradeItems({ items }, load(SHEET_KEY, null));
   graded.forEach(mark);
   gradedName = student.trim();
-  drawGrade();
-  $("grade-result").hidden = false;
-  $("grade-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  $("grade-status").textContent = "Graded. If a row says \"Check this\", type the correct answer or tick the point.";
-  logiDone("Done! Please check the score.");
+  showGrade("Graded. If a row says \"Check this\", type the correct answer or tick the point.");
 });
 
 $("grade-print").addEventListener("click", () => window.print());
