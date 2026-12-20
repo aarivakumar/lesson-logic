@@ -350,11 +350,20 @@ function toGradeItems(raw, approved) {
 }
 
 // "right" and "wrong" are sure. Words can be right in many ways, so a mismatch says "check".
+// Splits typed lines like "3 + 4 = 7" or "What do roots drink? water".
+// The question ends at the last =, ?, : or |. What comes after it is what was written.
+function typedAnswers(typed) {
+  return String(typed).split("\n")
+    .map((line) => line.trim().match(/^(.*[=?:|])\s*(.*)$/))
+    .filter(Boolean)
+    .map(([, question, written]) => ({ question: question.replace(/\s*[:|]$/, ""), written }));
+}
+
 function markItem({ q, written, answer, letter }) {
   if (sameAnswer(written, answer) || (letter && sameAnswer(written, letter))) return "right";
   return !written || solve(q) !== null ? "wrong" : "check";
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { toList, solve, mathProblems, toWorksheet, draftPlan, draftMessage, toSlides, draftSlides, frameSlides, pictureKind, pictureTest, addChoices, sameAnswer, toGradeItems, markItem };
+  module.exports = { toList, solve, mathProblems, toWorksheet, draftPlan, draftMessage, toSlides, draftSlides, frameSlides, pictureKind, pictureTest, addChoices, sameAnswer, toGradeItems, typedAnswers, markItem };
 }

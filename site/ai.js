@@ -18,8 +18,6 @@ function findModels() {
   $("model").value = browserAI ? "browser" : "";
 }
 
-// Grading needs an AI that can read pictures. The browser AI can't yet.
-const canReadPictures = () => false;
 const logiName = () => "the AI in this browser";
 
 // Asks the AI, and makes it answer in the shape we want.

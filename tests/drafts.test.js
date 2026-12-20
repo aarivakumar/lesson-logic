@@ -172,3 +172,10 @@ test("the right answer joins the wrong ones, and repeats are removed", () => {
   assert.strictEqual(sheet.questions.length, 1);
   assert.deepStrictEqual([...sheet.questions[0].choices].sort(), ["Sand", "Water"]);
 });
+
+test("typed answers are split and graded", () => {
+  const items = d.typedAnswers("1. 3 + 4 = 7\n\n2. 9 - 5 = 3\nWhat do roots drink? water\nno mark here");
+  assert.deepStrictEqual(items.map((i) => i.written), ["7", "3", "water"]);
+  const saved = { questions: [{ q: "What do roots drink?", answer: "Water" }] };
+  assert.deepStrictEqual(d.toGradeItems({ items }, saved).map(d.markItem), ["right", "wrong", "right"]);
+});

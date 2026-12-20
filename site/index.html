@@ -43,7 +43,7 @@
         <button type="button" class="tool" data-tool="plans"><span aria-hidden="true">📝</span><strong>Test maker</strong><small>Turn a goal into a test you can print.</small></button>
         <button type="button" class="tool" data-tool="parents"><span aria-hidden="true">✉️</span><strong>Parent messages</strong><small>Write a kind note to families.</small></button>
         <button type="button" class="tool" data-tool="slides"><span aria-hidden="true">🖥️</span><strong>Slideshow maker</strong><small>Make slides for the class screen.</small></button>
-        <button type="button" class="tool" data-tool="grader"><span aria-hidden="true">✅</span><strong>Smart grader</strong><small>Photo grading is not ready yet.</small></button>
+        <button type="button" class="tool" data-tool="grader"><span aria-hidden="true">✅</span><strong>Smart grader</strong><small>Type the answers and get a score.</small></button>
       </div>
     </section>
 
@@ -247,18 +247,25 @@
     <section id="grader" hidden>
       <div class="page-head">
         <h2>Smart grader</h2>
-        <p>Photo grading is not ready yet. The AI in the browser cannot read pictures.</p>
+        <p>Add a photo, type the answers from it, and get a score right away.</p>
       </div>
       <div class="work">
         <div class="card">
       <label class="drop" id="drop">
         <span class="drop-icon" aria-hidden="true">📄</span>
         <strong>Drop a worksheet here</strong>
-        <small>PDF or picture, or click to choose</small>
+        <small>A photo (PNG or JPG), or click to choose</small>
         <span id="drop-name" role="status"></span>
-        <input type="file" id="grade-photo" accept="application/pdf,image/*">
+        <input type="file" id="grade-photo" accept="image/*">
       </label>
       <img id="grade-preview" alt="The worksheet photo you picked" hidden>
+      <form id="grade-form">
+        <label>First name (optional) <input name="student"></label>
+        <label>Questions and written answers (one per line)
+          <textarea name="answers" rows="6" required placeholder="3 + 4 = 7&#10;What do roots drink? water"></textarea>
+        </label>
+        <button class="main-button">Grade it</button>
+      </form>
         </div>
         <div class="card output">
           <div class="empty"><span aria-hidden="true">✅</span>The score will show up here.</div>
