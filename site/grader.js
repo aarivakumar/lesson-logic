@@ -3,18 +3,12 @@
 let graded = []; // { q, written, answer, point, state }
 let gradedName = "";
 
-function setGradeApproved(approved) {
-  $("grade-print").disabled = !approved;
-  $("grade-approved").textContent = approved ? "Approved. You can print it." : "";
-}
-
 function mark(item) {
   item.state = markItem(item);
   item.point = item.state === "right";
 }
 
 function drawGrade() {
-  setGradeApproved(false);
   const score = graded.filter((item) => item.point).length;
   const rows = graded.map((item, i) => {
     const box = make("input", { type: "checkbox", checked: item.point });
@@ -36,7 +30,6 @@ function drawGrade() {
         // Wait a moment, so a click that caused the blur still lands.
         setTimeout(drawGrade, 150);
       });
-      cell.addEventListener("input", () => setGradeApproved(false));
       return cell;
     };
     const word = item.point ? "✓ 1 point" : item.state === "check" ? "? Check this" : "✗ 0 points";
@@ -125,7 +118,6 @@ $("grade-photo").addEventListener("change", async (event) => {
   if (!file) return;
   input.value = "";
   $("grade-result").hidden = true;
-  setGradeApproved(false);
   // Say it inside the box, where the teacher can see it without scrolling.
   $("drop-name").textContent = canReadPictures() ? file.name : `Got "${file.name}". I can't grade it yet.`;
   if (!canReadPictures()) {
@@ -155,5 +147,4 @@ $("grade-photo").addEventListener("change", async (event) => {
   }
 });
 
-$("grade-approve").addEventListener("click", () => setGradeApproved(true));
 $("grade-print").addEventListener("click", () => window.print());

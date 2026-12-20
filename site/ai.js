@@ -13,7 +13,7 @@ const onPhone = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ||
 function findModels() {
   $("model").replaceChildren(
     ...(browserAI ? [new Option("AI in this browser", "browser")] : []),
-    new Option("Example drafts (no AI)", "")
+    new Option("Quick drafts (no AI)", "")
   );
   $("model").value = browserAI ? "browser" : "";
 }
@@ -40,7 +40,7 @@ const object = (properties) => ({ type: "object", properties, required: Object.k
 // Uses the model if one is picked. If it fails, uses the example draft and says so.
 async function makeDraft({ button, status, prompt, shape, clean, example }) {
   if (!$("model").value) {
-    status.textContent = "Example draft (no AI).";
+    status.textContent = "Quick draft (no AI). Check it before you use it.";
     logiWork("Writing it now…");
     setTimeout(logiDone, 4500);
     return example();
@@ -62,8 +62,8 @@ async function makeDraft({ button, status, prompt, shape, clean, example }) {
     return result;
   } catch (error) {
     console.warn(error);
-    status.textContent = "The AI did not work this time, so this is an example draft.";
-    logiDone("Done, but only an example. The AI did not work.");
+    status.textContent = "The AI did not work this time, so this is a quick draft without it.";
+    logiDone("Done, but without the AI. It did not work.");
     return example();
   } finally {
     clearInterval(timer);
@@ -79,7 +79,7 @@ async function getBrowserAI() {
   status.textContent = "Checking this computer…";
   try {
     if (!(await navigator.gpu?.requestAdapter())) {
-      status.textContent = "Sorry, this browser cannot run the AI (it has no WebGPU). Example drafts still work.";
+      status.textContent = "Sorry, this browser cannot run the AI (it has no WebGPU). Quick drafts still work.";
       return;
     }
     const { CreateMLCEngine } = await import("./vendor/web-llm.js");
@@ -114,5 +114,5 @@ loadSavedAI().catch((error) => console.warn(error));
 
 if (onPhone) {
   $("browser-ai").hidden = true;
-  $("browser-ai-status").textContent = "AI needs a computer. Example drafts still work here.";
+  $("browser-ai-status").textContent = "AI needs a computer. Quick drafts still work here.";
 }

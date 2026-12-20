@@ -135,21 +135,19 @@ test("the right choice from the AI is not always A", () => {
   assert.ok(sheet.questions.every((q) => q.choices.length === 3));
 });
 
-test("the AI's steps become a block diagram, and emoji are removed", () => {
-  const written = [1, 2, 3, 4, 5].map((n) => ({ q: `Question ${n} \u{1F41F}`, answer: "a" }));
-  const sheet = d.toWorksheet({ questions: written, steps: ["Seed", "Sprout", "Plant"] }, { ...request, goal: "How rain forms" });
-  assert.strictEqual(sheet.questions.length, 5);
-  assert.strictEqual(sheet.questions[0].q, "Question 1");
-  assert.deepStrictEqual(sheet.questions.slice(3).map((q) => [q.picture.kind, q.answer]), [["diagram", "Sprout"], ["diagram", "Plant"]]);
+test("a question missing its picture is dropped, and emoji are removed", () => {
+  const sheet = d.toWorksheet({
+    questions: [{ q: "Look at the diagram. What is it?", answer: "x" }, { q: "What is a habitat? \u{1F41F}", answer: "home" }],
+  }, request);
+  assert.deepStrictEqual(sheet.questions.map((q) => q.q), ["What is a habitat?"]);
 });
 
-test("pairs make diagrams too, and a question missing its picture is dropped", () => {
-  const sheet = d.toWorksheet({
-    questions: [{ q: "Look at the diagram. What is it?", answer: "x" }, { q: "What is a habitat?", answer: "home" }],
-    pairs: [{ thing: "Fish", match: "Ocean" }, { thing: "Camel", match: "Desert" }],
-  }, request);
-  assert.ok(!sheet.questions.some((q) => /Look at/.test(q.q)));
-  assert.deepStrictEqual(sheet.questions.filter((q) => q.picture).map((q) => q.picture.steps[0]), ["Fish", "Camel"]);
+test("the AI's facts never become block diagrams", () => {
+  const questions = [1, 2, 3, 4, 5].map((n) => ({ q: `Question ${n}`, answer: "a" }));
+  const raw = { questions, steps: ["Base", "Middle", "Top"], pairs: [{ thing: "Fish", match: "Ocean" }, { thing: "Camel", match: "Desert" }] };
+  const sheet = d.toWorksheet(raw, { ...request, goal: "How rain forms" });
+  assert.strictEqual(sheet.questions.length, 5);
+  assert.ok(!sheet.questions.some((q) => q.picture));
 });
 
 test("diagrams use checked facts for known topics, not nonsense steps", () => {

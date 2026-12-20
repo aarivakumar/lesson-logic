@@ -49,12 +49,6 @@ let planVersion = 0;
 let planEdited = false;
 let worksheet; // the draft on screen
 
-function setPlanApproved(approved) {
-  $("plan-print").disabled = !approved;
-  $("plan-approved").textContent = approved ? "Approved. You can print it." : "";
-  if (approved) save(SHEET_KEY, worksheet);
-}
-
 function drawWorksheet() {
   const w = worksheet;
   const blank = (label) => make("span", { className: "blank" }, label);
@@ -101,7 +95,6 @@ function readWorksheet() {
 async function showPlan(button) {
   if (planEdited && !confirm("Replace your changes with a new draft?")) return;
   const r = planRequest;
-  setPlanApproved(false);
   $("plan-result").hidden = true;
   // Pictures and plain number facts don't need the AI: code makes them instantly and knows every answer.
   const kind = pictureKind(r);
@@ -123,19 +116,17 @@ ${r.standards ? `District standards: ${r.standards}` : ""}
 Every question must be about this goal: ${r.goal}. Do not write about any other topic.
 Use short, simple words. Write 16 different test questions answered on paper.
 Never mention a picture or diagram in a question, and never use emoji.
-Also give facts for a block diagram. If this topic has things that happen in order, list 3 or 4 short "steps" (1 or 2 words each).
-If not, leave "steps" empty and list 3 "pairs" of a "thing" and its "match". The steps and pairs must be about this goal too: ${r.goal}.
 Each question must have exactly one clear, short answer. Each question must ask about a different fact.
 ${r.style === "write" ? 'Use an empty "wrong" list for every question.' : 'For every question, give the right "answer", and 2 "wrong" answers that are not true.'}
 ${/math/i.test(r.subject) ? 'For math facts write the question like "3 + 4 =".' : ""} Give the correct short answer for each question.
 Add a word bank only if it helps. This is draft number ${planVersion + 1}.`,
-    shape: object({ title: str, directions: str, wordBank: list(str), questions: { ...list(object({ q: str, answer: str, wrong: list(str) })), minItems: 16, maxItems: 16 },
-      steps: list(str), pairs: list(object({ thing: str, match: str })) }),
+    shape: object({ title: str, directions: str, wordBank: list(str), questions: { ...list(object({ q: str, answer: str, wrong: list(str) })), minItems: 16, maxItems: 16 } }),
     clean: (raw) => toWorksheet(raw, r),
     example: () => draftPlan(r, planVersion),
   });
   planEdited = false;
   drawWorksheet();
+  save(SHEET_KEY, worksheet);
   $("plan-result").hidden = false;
 }
 
@@ -152,13 +143,10 @@ $("plan-again").addEventListener("click", (event) => {
 for (const id of ["sheet", "key"]) {
   $(id).addEventListener("input", () => {
     planEdited = true;
-    setPlanApproved(false);
+    readWorksheet(); // keep the teacher's changes
+    save(SHEET_KEY, worksheet);
   });
 }
-$("plan-approve").addEventListener("click", () => {
-  readWorksheet();
-  setPlanApproved(true);
-});
 $("plan-print").addEventListener("click", () => window.print());
 
 // --- Parent messages ---
@@ -166,15 +154,10 @@ let parentRequest;
 let parentVersion = 0;
 let parentEdited = false;
 
-function setMessageApproved(approved) {
-  $("parent-copy").disabled = !approved;
-  $("parent-approved").textContent = approved ? "Approved. You can copy it." : "";
-}
-
 async function showMessage(button) {
   if (parentEdited && !confirm("Replace your changes with a new draft?")) return;
   const r = parentRequest;
-  setMessageApproved(false);
+  $("parent-copied").textContent = "";
   $("parent-result").hidden = true;
   const draft = await makeDraft({
     button,
@@ -210,25 +193,24 @@ $("parent-again").addEventListener("click", (event) => {
 for (const id of ["parent-subject", "parent-body"]) {
   $(id).addEventListener("input", () => {
     parentEdited = true;
-    setMessageApproved(false);
+    $("parent-copied").textContent = "";
   });
 }
-$("parent-approve").addEventListener("click", () => setMessageApproved(true));
 $("parent-copy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(`Subject: ${$("parent-subject").value}\n\n${$("parent-body").value}`);
-    $("parent-approved").textContent = "Copied! Paste it into your email.";
+    $("parent-copied").textContent = "Copied! Paste it into your email.";
   } catch {
-    $("parent-approved").textContent = "Could not copy. Select the text and copy it yourself.";
+    $("parent-copied").textContent = "Could not copy. Select the text and copy it yourself.";
   }
 });
 
-// --- Printing: only the approved thing on the open tab goes on paper ---
+// --- Printing: only the thing on the open tab goes on paper ---
 window.addEventListener("beforeprint", () => {
   const ready = {
-    plans: () => !$("plan-print").disabled && [$("sheet")],
-    slides: () => !$("slides-print").disabled && slides.map((slide, i) => renderSlide(slide, i)),
-    grader: () => !$("grade-print").disabled && [$("graded")],
+    plans: () => !$("plan-result").hidden && [$("sheet")],
+    slides: () => !$("slides-result").hidden && slides.map((slide, i) => renderSlide(slide, i)),
+    grader: () => !$("grade-result").hidden && [$("graded")],
   }[activeTab]?.();
   const copies = (ready || []).map((element) => {
     const copy = element.cloneNode(true);
@@ -237,7 +219,7 @@ window.addEventListener("beforeprint", () => {
     for (const part of copy.querySelectorAll("button")) part.remove();
     return copy;
   });
-  $("print-area").replaceChildren(...(copies.length ? copies : ["Draft and approve something first, then print."]));
+  $("print-area").replaceChildren(...(copies.length ? copies : ["Make something first, then print."]));
 });
 
 findModels();
