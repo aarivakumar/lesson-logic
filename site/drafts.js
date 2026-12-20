@@ -12,7 +12,25 @@ function toList(notes) {
 const text = (value) => String(value ?? "").trim();
 
 // Works out "3 + 4 =" style problems, so math answers are never guessed.
+// Adds, subtracts, multiplies, or divides two fractions, like "What is 3/4 + 1/8?"
+function solveFraction(question) {
+  const m = text(question).match(/^(?:what is\s+)?(\d+)\/(\d+)\s*([+\-−×x*÷])\s*(\d+)\/(\d+)\s*[=?]?\s*_*$/i);
+  if (!m) return null;
+  const [a, b, c, d] = [m[1], m[2], m[4], m[5]].map(Number);
+  let [top, bottom] = "+".includes(m[3]) ? [a * d + c * b, b * d]
+    : "-−".includes(m[3]) ? [a * d - c * b, b * d]
+    : "×x*".includes(m[3]) ? [a * c, b * d] : [a * d, b * c];
+  if (!b || !d || !bottom) return null;
+  let [x, y] = [Math.abs(top), bottom];
+  while (y) [x, y] = [y, x % y];
+  top /= x || 1;
+  bottom /= x || 1;
+  return bottom === 1 || top === 0 ? String(top) : `${top}/${bottom}`;
+}
+
 function solve(question) {
+  const fraction = solveFraction(question);
+  if (fraction !== null) return fraction;
   const m = text(question).match(/^(\d+)\s*([+\-−×x*÷/])\s*(\d+)\s*=?\s*_*$/);
   if (!m) return null;
   const a = Number(m[1]);
@@ -324,7 +342,9 @@ function sameAnswer(a, b) {
   const x = clean(a);
   const y = clean(b);
   if (!x || !y) return false;
-  return x === y || (!Number.isNaN(Number(x)) && Number(x) === Number(y));
+  // "14/16" and "7/8" are the same amount.
+  const value = (v) => (/^\d+\s*\/\s*\d+$/.test(v) ? v.split("/")[0] / v.split("/")[1] : Number(v));
+  return x === y || (!Number.isNaN(value(x)) && value(x) === value(y));
 }
 
 // "3. What is 2?" becomes "What is 2?".
@@ -350,11 +370,20 @@ function toGradeItems(raw, approved) {
 }
 
 // "right" and "wrong" are sure. Words can be right in many ways, so a mismatch says "check".
+// Splits typed lines like "3 + 4 = 7" or "What do roots drink? water".
+// The question ends at the last =, ?, : or |. What comes after it is what was written.
+function typedAnswers(typed) {
+  return String(typed).split("\n")
+    .map((line) => line.trim().match(/^(.*[=?:|])\s*(.*)$/))
+    .filter(Boolean)
+    .map(([, question, written]) => ({ question: question.replace(/\s*[:|]$/, ""), written }));
+}
+
 function markItem({ q, written, answer, letter }) {
   if (sameAnswer(written, answer) || (letter && sameAnswer(written, letter))) return "right";
   return !written || solve(q) !== null ? "wrong" : "check";
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { toList, solve, mathProblems, toWorksheet, draftPlan, draftMessage, toSlides, draftSlides, frameSlides, pictureKind, pictureTest, addChoices, sameAnswer, toGradeItems, markItem };
+  module.exports = { toList, solve, mathProblems, toWorksheet, draftPlan, draftMessage, toSlides, draftSlides, frameSlides, pictureKind, pictureTest, addChoices, sameAnswer, toGradeItems, typedAnswers, markItem };
 }

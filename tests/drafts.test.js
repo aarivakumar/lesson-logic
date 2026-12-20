@@ -172,3 +172,20 @@ test("the right answer joins the wrong ones, and repeats are removed", () => {
   assert.strictEqual(sheet.questions.length, 1);
   assert.deepStrictEqual([...sheet.questions[0].choices].sort(), ["Sand", "Water"]);
 });
+
+test("typed answers are split and graded", () => {
+  const items = d.typedAnswers("1. 3 + 4 = 7\n\n2. 9 - 5 = 3\nWhat do roots drink? water\nno mark here");
+  assert.deepStrictEqual(items.map((i) => i.written), ["7", "3", "water"]);
+  const saved = { questions: [{ q: "What do roots drink?", answer: "Water" }] };
+  assert.deepStrictEqual(d.toGradeItems({ items }, saved).map(d.markItem), ["right", "wrong", "right"]);
+});
+
+test("code solves fractions, so the AI can't get them wrong", () => {
+  const items = d.toGradeItems({ items: [
+    { question: "What is 3/4 + 1/8?", written: "7/8" },
+    { question: "1/2 - 1/4 =", written: "2/8" },
+    { question: "2/3 × 3/4 =", written: "5/7" },
+  ] }, null);
+  assert.deepStrictEqual(items.map((i) => i.answer), ["7/8", "1/4", "1/2"]);
+  assert.deepStrictEqual(items.map(d.markItem), ["right", "right", "wrong"]);
+});
