@@ -386,3 +386,5 @@ gemma3 with instructions and an example for that job. They are not newly trained
 **Photo grading on this computer (2026-12-19, Aariv):** When the app runs on localhost and Ollama has `lessonlogic-grader`, it reads the photo. The photo stays on the computer. The online site uses typed answers. A grown-up should check this, because Ollama was removed on 2026-12-18.
 
 **Photo grading on the online site (2026-12-19, Aariv):** The online site can use Ollama on the same computer, after a grown-up allows `https://aarivakumar.github.io` in the Ollama settings (`OLLAMA_ORIGINS`). Other computers use typed answers.
+
+**Filled-in PDF grading (2026-12-19, Aariv):** Smart grader reads PDF tests with typed answers and drawn circles, using Mozilla's free `pdf.js` in `site/vendor/`. A grown-up should OK the new library.
