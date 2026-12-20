@@ -217,7 +217,10 @@ function toWorksheet(raw, request) {
     .map((item, index) => {
       let answer = solve(item?.q) ?? text(item?.answer);
       const q = plainWords(item?.q);
-      const choices = [...new Set((Array.isArray(item?.choices) ? item.choices : []).map((c) => text(c).replace(/^[A-D][).]\s+/, "")).filter(Boolean))];
+      // The AI gives the wrong answers apart from the right one, so the right one is never left out.
+      const given = Array.isArray(item?.wrong) && item.wrong.length ? [answer, ...item.wrong] : item?.choices;
+      const choices = (Array.isArray(given) ? given : []).map((c) => text(c).replace(/^[A-D][).]\s+/, ""))
+        .filter((c, i, all) => c && all.findIndex((other) => other.toLowerCase() === c.toLowerCase()) === i);
       // "water" and "Water" are the same answer.
       answer = choices.find((c) => c.toLowerCase() === answer.toLowerCase()) ?? answer;
       // Only keep choices if the right answer is one of them.
@@ -228,7 +231,9 @@ function toWorksheet(raw, request) {
       mixed.splice(spot, 0, answer);
       return { q, answer, choices: mixed };
     })
-    .filter((item) => item.q && !NEEDS_PICTURE.test(item.q));
+    .filter((item) => item.q && !NEEDS_PICTURE.test(item.q))
+    // The small AI sometimes asks the same question twice.
+    .filter((item, i, all) => all.findIndex((other) => other.q.toLowerCase() === item.q.toLowerCase()) === i);
   // Diagram questions take the place of the last written ones, so the test stays the same length.
   const diagrams = diagramQuestions(raw, request);
   if (diagrams.length) questions.splice(Math.max(questions.length - diagrams.length, 1), diagrams.length, ...diagrams);

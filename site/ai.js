@@ -1,10 +1,6 @@
 // The AI runs inside the web page (WebLLM). Nothing to install, and no key or password.
 // What the teacher types stays on their computer. It only downloads if the teacher asks.
-const BIG_MODEL = "Qwen2.5-3B-Instruct-q4f16_1-MLC"; // made fewer mistakes in our test
-const SMALL_MODEL = "Qwen2.5-1.5B-Instruct-q4f32_1-MLC"; // for Chromebooks and older computers
-// The big one needs a newer graphics chip (shader-f16) and more memory than most Chromebooks have.
-const pickModel = (adapter) =>
-  adapter.features.has("shader-f16") && !/CrOS/.test(navigator.userAgent) ? BIG_MODEL : SMALL_MODEL;
+const BROWSER_MODEL = "Qwen2.5-1.5B-Instruct-q4f32_1-MLC";
 let browserAI = null; // ready after the download
 
 const $ = (id) => document.getElementById(id);
@@ -82,14 +78,12 @@ async function getBrowserAI() {
   button.disabled = true;
   status.textContent = "Checking this computer…";
   try {
-    const adapter = await navigator.gpu?.requestAdapter();
-    if (!adapter) {
+    if (!(await navigator.gpu?.requestAdapter())) {
       status.textContent = "Sorry, this browser cannot run the AI (it has no WebGPU). Example drafts still work.";
       return;
     }
     const { CreateMLCEngine } = await import("./vendor/web-llm.js");
-    const model = pickModel(adapter);
-    browserAI = await CreateMLCEngine(model, {
+    browserAI = await CreateMLCEngine(BROWSER_MODEL, {
       initProgressCallback: ({ progress }) => {
         status.textContent = `Getting the AI ready… ${Math.round(progress * 100)}%`;
       },
@@ -97,7 +91,7 @@ async function getBrowserAI() {
     await findModels();
     $("model").value = "browser";
     button.hidden = true;
-    localStorage.setItem("aiSaved", model); // remember for next time
+    localStorage.setItem("aiSaved", BROWSER_MODEL); // remember for next time
     navigator.storage?.persist?.(); // ask the browser not to delete the saved AI
     status.textContent = "Ready! Check everything it writes.";
   } catch (error) {
@@ -111,12 +105,10 @@ $("browser-ai").addEventListener("click", getBrowserAI);
 
 // If the AI was downloaded before, get it ready without asking the teacher to click again.
 async function loadSavedAI() {
-  if (onPhone || !localStorage.getItem("aiSaved")) return;
-  const adapter = await navigator.gpu?.requestAdapter();
-  if (!adapter || localStorage.getItem("aiSaved") !== pickModel(adapter)) return;
+  if (onPhone || localStorage.getItem("aiSaved") !== BROWSER_MODEL) return;
   const { hasModelInCache } = await import("./vendor/web-llm.js");
   // If the browser deleted it, wait for a click. We never download without asking.
-  if (await hasModelInCache(pickModel(adapter))) await getBrowserAI();
+  if (await hasModelInCache(BROWSER_MODEL)) await getBrowserAI();
 }
 loadSavedAI().catch((error) => console.warn(error));
 

@@ -379,5 +379,4 @@ gemma3 with instructions and an example for that job. They are not newly trained
   - [ ] The saved PDF has all the slides.
   - [ ] Canva opens, and the uploaded PDF shows all the slides.
 
-**Local AI change (2026-12-19, Aariv):** Use Qwen2.5 3B where the computer can run it, because it made
-fewer mistakes in a two-lesson test. Chromebooks and computers without shader-f16 keep Qwen2.5 1.5B.
+**Local AI change (2026-12-19, Aariv):** Tried Qwen2.5 3B, but it took too long to load. Keep Qwen2.5 1.5B.
