@@ -107,6 +107,55 @@ async function gradePhoto(file) {
   graded = items;
 }
 
+// Gets the words and the marks out of every page of a PDF. It all stays in this browser.
+async function pdfPages(file) {
+  const pdfjs = await import("./vendor/pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.mjs";
+  const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const pages = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const page = await pdf.getPage(n);
+    // Words on the same height make one line.
+    const rows = new Map();
+    for (const { str: word, transform: [, , , , x, y] } of (await page.getTextContent()).items) {
+      const key = Math.round(y);
+      rows.set(key, [...(rows.get(key) ?? []), { word, x }]);
+    }
+    const lines = [...rows].map(([y, words]) => {
+      words.sort((a, b) => a.x - b.x);
+      return { y, x: words[0].x, text: words.map((w) => w.word).join("").replace(/\s+/g, " ").trim() };
+    }).filter((line) => line.text);
+    const marks = (await page.getAnnotations())
+      .filter((a) => a.subtype === "FreeText" || a.subtype === "Ink")
+      .map((a) => ({ type: a.subtype, rect: a.rect, text: a.contentsObj?.str ?? "" }));
+    pages.push({ height: page.view[3], lines, marks });
+  }
+  return pages;
+}
+
+async function gradePdf(file) {
+  const sheet = readFilledTest(await pdfPages(file));
+  if (!sheet.items.some((item) => item.written)) throw new Error("No typed answers or circles.");
+  const items = toGradeItems(sheet, load(SHEET_KEY, null));
+  // Answers we don't know yet come from the AI on this computer, if there is one.
+  const unknown = items.map((item, i) => ({ item, choices: sheet.items[i].choices })).filter(({ item }) => !item.answer);
+  if (unknown.length && (await canReadPhotos())) {
+    $("grade-status").textContent = "⏳ Finding the correct answers… This can take a minute.";
+    try {
+      const reply = await askGrader(
+        `Give the correct short answer to each of these ${unknown.length} school questions, in order. If a question has choices, copy the one correct choice exactly.\n${unknown.map(({ item, choices }, i) => `${i + 1}. ${item.q}${choices.length ? ` Choices: ${choices.join(" | ")}` : ""}`).join("\n")}`,
+        object({ answers: list(str) })
+      );
+      unknown.forEach(({ item }, i) => { item.answer = String(reply.answers[i] ?? "").trim(); });
+    } catch (error) {
+      console.warn(error); // The teacher can type the missing answers in the table.
+    }
+  }
+  items.forEach(mark);
+  gradedName = sheet.name;
+  graded = items;
+}
+
 function showGrade(status) {
   drawGrade();
   $("grade-result").hidden = false;
@@ -134,8 +183,8 @@ $("drop").addEventListener("drop", (event) => {
   $("drop").classList.remove("over");
   const file = event.dataTransfer.files[0];
   if (!file) return;
-  if (!file.type.startsWith("image/")) {
-    $("drop-name").textContent = "Please use a photo (PNG or JPG).";
+  if (file.type !== "application/pdf" && !file.type.startsWith("image/")) {
+    $("drop-name").textContent = "Please use a PDF or a photo.";
     return;
   }
   $("grade-photo").files = event.dataTransfer.files;
@@ -147,6 +196,21 @@ $("grade-photo").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   if (!file) return;
   event.target.value = "";
+  if (file.type === "application/pdf") {
+    $("grade-preview").hidden = true;
+    $("grade-result").hidden = true;
+    $("drop-name").textContent = `Got "${file.name}". Reading it…`;
+    try {
+      await gradePdf(file);
+      $("drop-name").textContent = `Graded "${file.name}".`;
+      showGrade("Check the correct answers. Click any answer to fix it.");
+    } catch (error) {
+      console.warn(error);
+      $("drop-name").textContent = `I couldn't grade "${file.name}".`;
+      $("grade-status").textContent = "I only read PDFs with typed answers or drawn circles. For a paper sheet, take a photo.";
+    }
+    return;
+  }
   URL.revokeObjectURL($("grade-preview").src);
   $("grade-preview").src = URL.createObjectURL(file);
   $("grade-preview").hidden = false;

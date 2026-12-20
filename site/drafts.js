@@ -337,19 +337,94 @@ function frameSlides(request, raw) {
 }
 
 // "Seven." and "seven" match, and so do "7" and "07".
+// Turns "one hundred and six" into 106, so words and digits can match. Other words give NaN.
+function wordNumber(words) {
+  const small = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+  const tens = "twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+  let total = 0;
+  let group = 0;
+  const parts = words.replace(/\band\b|-/g, " ").trim().split(/\s+/);
+  for (const part of parts) {
+    if (small.includes(part)) group += small.indexOf(part);
+    else if (tens.includes(part)) group += (tens.indexOf(part) + 2) * 10;
+    else if (part === "hundred") group = (group || 1) * 100;
+    else if (part === "thousand" || part === "million") {
+      total += (group || 1) * (part === "thousand" ? 1e3 : 1e6);
+      group = 0;
+    } else return NaN;
+  }
+  return total + group;
+}
+
 function sameAnswer(a, b) {
   const clean = (v) => text(v).toLowerCase().replace(/[.!,]+$/, "").replace(/\s+/g, " ");
   const x = clean(a);
   const y = clean(b);
   if (!x || !y) return false;
-  // "14/16" and "7/8" are the same amount.
-  const value = (v) => (/^\d+\s*\/\s*\d+$/.test(v) ? v.split("/")[0] / v.split("/")[1] : Number(v));
+  // "14/16" and "7/8" are the same amount, and so are "1,000" and "thousand".
+  const value = (v) => {
+    if (/^\d+\s*\/\s*\d+$/.test(v)) return v.split("/")[0] / v.split("/")[1];
+    const digits = Number(v.replace(/(\d),(?=\d{3})/g, "$1"));
+    return Number.isNaN(digits) ? wordNumber(v) : digits;
+  };
   return x === y || (!Number.isNaN(value(x)) && value(x) === value(y));
 }
 
 // "3. What is 2?" becomes "What is 2?".
 const stripNumber = (question) => text(question).replace(/^\d+\s*[.)]\s+/, "");
 const sameQuestion = (a, b) => stripNumber(a).toLowerCase().replace(/\W*_*$/, "") === stripNumber(b).toLowerCase().replace(/\W*_*$/, "");
+
+// Reads a test that was filled in on a computer. The PDF keeps typed answers and drawn circles
+// as separate "marks", so code can read them exactly, with no AI.
+// Each page is { height, lines: [{ text, x, y }], marks: [{ type, text, rect }] }. y counts from the bottom.
+function readFilledTest(pages) {
+  const items = [];
+  const marks = [];
+  let name = "";
+  let top = 0; // how far down the whole test this page starts
+  for (const { height, lines, marks: found } of pages) {
+    let item = null;
+    let last = 0;
+    for (const line of [...lines].sort((a, b) => b.y - a.y)) {
+      const down = top + height - line.y;
+      const question = line.text.match(/^(\d+)\.\s*(.+)/);
+      const choice = line.text.match(/^([A-D])\.\s*(.+)/);
+      if (question) {
+        item = { question: question[2], x: line.x, down, choices: [] };
+        items.push(item);
+      } else if (item && choice) {
+        item.choices.push({ text: choice[2], down });
+      } else if (item && !item.choices.length && down - last < 22 && line.x >= item.x) {
+        item.question += ` ${line.text}`; // a long question goes onto a second line
+      } else {
+        continue;
+      }
+      last = down;
+    }
+    const nameLine = lines.find((line) => /^Name:/.test(line.text));
+    for (const mark of found) {
+      const down = top + height - (mark.rect[1] + mark.rect[3]) / 2;
+      if (nameLine && mark.type === "FreeText" && Math.abs(down - (top + height - nameLine.y)) < 15) name = text(mark.text);
+      else marks.push({ ...mark, down });
+    }
+    top += height;
+  }
+  for (const item of items) item.written = [];
+  for (const mark of marks) {
+    // A mark belongs to the last question that starts above it.
+    const item = items.findLast((each) => each.down < mark.down);
+    if (!item) continue;
+    if (mark.type === "FreeText") {
+      item.written.push(text(mark.text));
+      continue;
+    }
+    const far = (choice) => Math.abs(choice.down - 4 - mark.down);
+    const circled = [...item.choices].sort((a, b) => far(a) - far(b))[0];
+    item.written.push(circled && far(circled) < 20 ? circled.text : "(drawn by hand)");
+  }
+  return { name, items: items.map(({ question, written, choices }) =>
+    ({ question, written: [...new Set(written)].join(" and "), choices: choices.map((c) => c.text) })) };
+}
 
 // Turns what the AI read from a photo into questions to grade. The answer comes from
 // code for number problems, or from the teacher's approved test if the question is on it.
@@ -385,5 +460,5 @@ function markItem({ q, written, answer, letter }) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { toList, solve, mathProblems, toWorksheet, draftPlan, draftMessage, toSlides, draftSlides, frameSlides, pictureKind, pictureTest, addChoices, sameAnswer, toGradeItems, typedAnswers, markItem };
+  module.exports = { toList, solve, mathProblems, toWorksheet, draftPlan, draftMessage, toSlides, draftSlides, frameSlides, pictureKind, pictureTest, addChoices, sameAnswer, toGradeItems, typedAnswers, readFilledTest, markItem };
 }

@@ -189,3 +189,25 @@ test("code solves fractions, so the AI can't get them wrong", () => {
   assert.deepStrictEqual(items.map((i) => i.answer), ["7/8", "1/4", "1/2"]);
   assert.deepStrictEqual(items.map(d.markItem), ["right", "right", "wrong"]);
 });
+
+test("a filled-in PDF test is read from its words and marks", () => {
+  const line = (text, x, y) => ({ text, x, y });
+  const typed = (text, y) => ({ type: "FreeText", text, rect: [80, y - 8, 140, y + 8] });
+  const circle = (y) => ({ type: "Ink", text: "", rect: [40, y - 10, 100, y + 18] });
+  const sheet = d.readFilledTest([
+    { height: 800, lines: [line("Name: Date:", 40, 750), line("1. What is the first power of 10?", 40, 600), line("A. 2", 60, 570), line("B. 1", 60, 545), line("C. 3", 60, 520)],
+      marks: [typed("Sam", 752), circle(545)] },
+    { height: 800, lines: [line("2. How many zeros are", 40, 700), line("in a thousand?", 55, 684)], marks: [typed("3", 650)] },
+  ]);
+  assert.strictEqual(sheet.name, "Sam");
+  assert.deepStrictEqual(sheet.items.map((i) => [i.question, i.written]), [["What is the first power of 10?", "1"], ["How many zeros are in a thousand?", "3"]]);
+});
+
+test("number words and digits count as the same answer", () => {
+  const mark = (written, answer) => d.markItem({ q: "How many?", written, answer });
+  for (const [written, answer] of [["3", "three"], ["106", "one hundred and six"], ["1000", "thousand"], ["10,000", "ten thousand"], ["forty-two", "42"]]) {
+    assert.strictEqual(mark(written, answer), "right", `${written} ${answer}`);
+  }
+  assert.strictEqual(mark("-100", "zero"), "check");
+  assert.strictEqual(mark("cat", "dog"), "check");
+});
