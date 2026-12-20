@@ -114,6 +114,9 @@ function showGrade(status) {
   logiDone("Done! Please check the score.");
 }
 
+// When the AI can read photos, there is nothing to type, so the typing boxes go away.
+canReadPhotos().then((yes) => { $("grade-form").hidden = yes; });
+
 // The box grows like a magnifying glass when a file is dragged over it.
 for (const type of ["dragenter", "dragover"]) {
   $("drop").addEventListener(type, (event) => {
@@ -165,7 +168,7 @@ $("grade-photo").addEventListener("change", async (event) => {
   } catch (error) {
     console.warn(error);
     clearInterval(timer);
-    $("drop-name").textContent = `I couldn't read "${file.name}". Type the answers below.`;
+    $("drop-name").textContent = `I couldn't read "${file.name}". Please try again.`;
     $("grade-status").textContent = "Could not grade that photo. Try a brighter, straighter one.";
     logiDone("I couldn't grade that photo.");
   } finally {
